@@ -239,6 +239,11 @@
             <span>প্রতিষ্ঠান ট্র্যাকার</span>
             <span id="navDueBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800 font-num">0</span>
           </button>
+          <button type="button" data-tab="friday" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-emeraldDeep hover:bg-slate-50 transition">
+            <i data-lucide="calendar-heart" class="w-4 h-4"></i>
+            <span>শুক্রবার সাদাকা</span>
+            <span id="navFridayBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-teal-100 text-teal-800 font-num">0</span>
+          </button>
           <button type="button" data-tab="categories" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-emeraldDeep hover:bg-slate-50 transition">
             <i data-lucide="tags" class="w-4 h-4"></i>
             <span>খাত কাস্টমাইজ</span>
@@ -587,6 +592,93 @@
 
       <!-- Institutions Matrix Container -->
       <div id="institutionsContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB: FRIDAY 52 WEEKS SADAQAH ==================== -->
+    <section id="tab-friday" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-emeraldDeep flex items-center gap-2">
+            <i data-lucide="calendar-heart" class="w-5 h-5 text-amber-600"></i>
+            শুক্রবারের সাদাকা (৫২ সপ্তাহ ট্র্যাকার)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            বছরের প্রতিটি শুক্রবারের তারিখে ক্লিক করে <span class="font-semibold text-amber-700">বাকি</span> ও <span class="font-semibold text-emerald-700">পেইড</span> স্ট্যাটাস পরিবর্তন করুন।
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+            <label for="fridayYearSelect" class="text-xs font-medium text-slate-600">বছর:</label>
+            <select id="fridayYearSelect" class="bg-transparent text-sm font-bold text-emeraldDeep outline-none font-num cursor-pointer"></select>
+          </div>
+          <div class="flex items-center gap-2 bg-emerald-50/70 px-3 py-1.5 rounded-xl border border-emerald-200">
+            <label for="fridayAmountInput" class="text-xs font-medium text-emeraldDeep whitespace-nowrap">প্রতি শুক্রবার (৳):</label>
+            <input
+              id="fridayAmountInput"
+              type="number"
+              min="1"
+              step="any"
+              class="w-24 px-2 py-0.5 rounded-lg bg-white border border-emerald-200 text-sm font-bold text-emeraldDeep outline-none focus:border-emeraldDeep font-num"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Auto-deduct + Yearly Summary KPIs -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+        <div class="md:col-span-5 bg-teal-50/80 border border-teal-200 rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-teal-900">সাদাকা ব্যালেন্স থেকে অটো-কাটুন</div>
+              <div class="text-xs text-teal-800/80">শুক্রবার "পেইড" করলে লেনদেনে যুক্ত হবে এবং "বাকি" করলে বাদ যাবে।</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="toggleFridayAutoDeduct" type="checkbox" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-700"></div>
+            </label>
+          </div>
+          <div class="flex items-center gap-2 pt-1 border-t border-teal-200/70">
+            <label for="fridayCategorySelect" class="text-xs font-medium text-teal-900 whitespace-nowrap">খাত:</label>
+            <select id="fridayCategorySelect" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-teal-200 text-xs font-medium text-slate-700 outline-none focus:border-teal-700"></select>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 grid grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm text-center">
+            <div class="text-[11px] text-slate-500">বার্ষিক লক্ষ্য (<span id="fridayTotalWeeks" class="font-num">52</span> সপ্তাহ)</div>
+            <div id="fridayYearTarget" class="text-base sm:text-lg font-bold text-slate-800 font-num mt-0.5">৳ 0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm text-center">
+            <div class="text-[11px] text-emerald-700">পেইড (<span id="fridayPaidWeeks" class="font-num">0</span> টি)</div>
+            <div id="fridayYearPaid" class="text-base sm:text-lg font-bold text-emerald-700 font-num mt-0.5">৳ 0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-sm text-center">
+            <div class="text-[11px] text-amber-700">বাকি (<span id="fridayDueWeeks" class="font-num">52</span> টি)</div>
+            <div id="fridayYearDue" class="text-base sm:text-lg font-bold text-amber-700 font-num mt-0.5">৳ 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress bar & Filter Pills -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" data-friday-filter="all" class="friday-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emeraldDeep text-white transition">সব শুক্রবার</button>
+            <button type="button" data-friday-filter="due" class="friday-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800 transition">শুধু বাকি</button>
+            <button type="button" data-friday-filter="paid" class="friday-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition">শুধু পেইড</button>
+          </div>
+          <div class="text-xs font-medium text-slate-600">
+            সম্পন্ন: <strong id="fridayProgressLabel" class="text-emeraldDeep font-num">0%</strong>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="fridayProgressBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width:0%"></div>
+        </div>
+
+        <!-- 52 Fridays Grid -->
+        <div id="fridayGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-2.5 pt-1"></div>
+      </div>
     </section>
 
     <!-- ==================== TAB 3: CATEGORIES ==================== -->
@@ -998,6 +1090,14 @@
           percentage: 2.5,
           autoDeductInstitution: true,
           selectedYear: y,
+          friday: {
+            amount: 100,
+            autoDeduct: true,
+            categoryId: 'cat_friday',
+            payments: {
+              [y]: {}
+            }
+          },
           categories: [
             { id: 'cat_poor', name: 'গরীব ও অসহায়', color: '#059669' },
             { id: 'cat_orphan', name: 'এতিমখানা', color: '#d97706' },
@@ -1005,6 +1105,7 @@
             { id: 'cat_medical', name: 'চিকিৎসা সহায়তা', color: '#e11d48' },
             { id: 'cat_food', name: 'খাদ্য বিতরণ', color: '#0284c7' },
             { id: 'cat_edu', name: 'শিক্ষা সহায়তা', color: '#7c3aed' },
+            { id: 'cat_friday', name: 'শুক্রবারের সাদাকা', color: '#0f766e' },
             { id: 'cat_other', name: 'অন্যান্য', color: '#475569' }
           ],
           institutions: [
@@ -1052,7 +1153,20 @@
             percentage: Number.isFinite(Number(parsed.percentage)) ? Number(parsed.percentage) : 2.5,
             autoDeductInstitution: typeof parsed.autoDeductInstitution === 'boolean' ? parsed.autoDeductInstitution : true,
             selectedYear: Number.isInteger(parsed.selectedYear) ? parsed.selectedYear : CURRENT_YEAR,
-            categories: Array.isArray(parsed.categories) && parsed.categories.length > 0 ? parsed.categories : createDefaultState().categories,
+                friday: (parsed.friday && typeof parsed.friday === 'object') ? parsed.friday : createDefaultState().friday,
+            friday: (parsed.friday && typeof parsed.friday === 'object') ? {
+              amount: Number.isFinite(Number(parsed.friday.amount)) && Number(parsed.friday.amount) > 0 ? Number(parsed.friday.amount) : 100,
+              autoDeduct: typeof parsed.friday.autoDeduct === 'boolean' ? parsed.friday.autoDeduct : true,
+              categoryId: typeof parsed.friday.categoryId === 'string' ? parsed.friday.categoryId : 'cat_friday',
+              payments: (parsed.friday.payments && typeof parsed.friday.payments === 'object') ? parsed.friday.payments : {}
+            } : createDefaultState().friday,
+            categories: (() => {
+              const cats = Array.isArray(parsed.categories) && parsed.categories.length > 0 ? parsed.categories : createDefaultState().categories;
+              if (!cats.some((c) => c.id === 'cat_friday')) {
+                cats.splice(Math.max(0, cats.length - 1), 0, { id: 'cat_friday', name: 'শুক্রবারের সাদাকা', color: '#0f766e' });
+              }
+              return cats;
+            })(),
             institutions: Array.isArray(parsed.institutions) ? parsed.institutions : [],
             transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
           };
@@ -1189,7 +1303,7 @@
           '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>'
         ).join('');
 
-        ['quickCategory', 'txCategory', 'instCategory'].forEach((id) => {
+        ['quickCategory', 'txCategory', 'instCategory', 'fridayCategorySelect'].forEach((id) => {
           const el = document.getElementById(id);
           if (!el) return;
           const prev = el.value;
@@ -1211,15 +1325,17 @@
       }
 
       function populateYearSelect() {
-        const sel = document.getElementById('instYearSelect');
-        if (!sel) return;
         const years = [];
         for (let y = CURRENT_YEAR - 2; y <= CURRENT_YEAR + 3; y++) years.push(y);
         if (!years.includes(state.selectedYear)) years.push(state.selectedYear);
         years.sort((a, b) => a - b);
-        sel.innerHTML = years.map((y) =>
+        const optHtml = years.map((y) =>
           '<option value="' + y + '"' + (y === state.selectedYear ? ' selected' : '') + '>' + y + '</option>'
         ).join('');
+        ['instYearSelect', 'fridayYearSelect'].forEach((id) => {
+          const sel = document.getElementById(id);
+          if (sel) sel.innerHTML = optHtml;
+        });
       }
 
       // ---------- Render Dashboard ----------
@@ -1671,12 +1787,192 @@
         }
       }
 
+      let fridayFilter = 'all';
+
+      function getFridaysInYear(year) {
+        const fridays = [];
+        const d = new Date(year, 0, 1);
+        // Move to first Friday (getDay() === 5)
+        while (d.getDay() !== 5) {
+          d.setDate(d.getDate() + 1);
+        }
+        let weekNum = 1;
+        while (d.getFullYear() === year) {
+          const iso = formatDateISO(d);
+          const day = d.getDate();
+          const mIdx = d.getMonth();
+          fridays.push({
+            weekNum,
+            iso,
+            day,
+            monthIdx: mIdx,
+            labelBn: day + ' ' + MONTHS_SHORT_BN[mIdx],
+            fullLabelBn: day + ' ' + MONTHS_BN[mIdx] + ' ' + year
+          });
+          d.setDate(d.getDate() + 7);
+          weekNum++;
+        }
+        return fridays;
+      }
+
+      function getFridayPaymentStatus(year, iso) {
+        if (!state.friday || !state.friday.payments || !state.friday.payments[year]) return false;
+        return Boolean(state.friday.payments[year][iso]);
+      }
+
+      function renderFriday() {
+        if (!state.friday) state.friday = createDefaultState().friday;
+        const year = state.selectedYear;
+        const amt = Math.max(0, Number(state.friday.amount) || 0);
+        const fridays = getFridaysInYear(year);
+
+        const amtInput = document.getElementById('fridayAmountInput');
+        if (amtInput && document.activeElement !== amtInput) {
+          amtInput.value = amt > 0 ? String(amt) : '';
+        }
+        const autoToggle = document.getElementById('toggleFridayAutoDeduct');
+        if (autoToggle) autoToggle.checked = Boolean(state.friday.autoDeduct);
+        const catSel = document.getElementById('fridayCategorySelect');
+        if (catSel && state.categories.some((c) => c.id === state.friday.categoryId)) {
+          catSel.value = state.friday.categoryId;
+        }
+
+        let paidCount = 0;
+        let dueUpToToday = 0;
+        for (const f of fridays) {
+          const isPaid = getFridayPaymentStatus(year, f.iso);
+          if (isPaid) paidCount++;
+          else if (f.iso <= TODAY_ISO) dueUpToToday++;
+        }
+        const totalWeeks = fridays.length;
+        const dueCount = totalWeeks - paidCount;
+        const pct = totalWeeks > 0 ? Math.round((paidCount / totalWeeks) * 100) : 0;
+
+        document.getElementById('fridayTotalWeeks').textContent = String(totalWeeks);
+        document.getElementById('fridayPaidWeeks').textContent = String(paidCount);
+        document.getElementById('fridayDueWeeks').textContent = String(dueCount);
+        document.getElementById('fridayYearTarget').textContent = formatBDT(totalWeeks * amt);
+        document.getElementById('fridayYearPaid').textContent = formatBDT(paidCount * amt);
+        document.getElementById('fridayYearDue').textContent = formatBDT(dueCount * amt);
+        document.getElementById('fridayProgressLabel').textContent = pct + '% (' + paidCount + '/' + totalWeeks + ')';
+        document.getElementById('fridayProgressBar').style.width = pct + '%';
+
+        // Nav badge for unpaid Fridays up to today in current year
+        const badge = document.getElementById('navFridayBadge');
+        if (badge) {
+          const curFridays = getFridaysInYear(CURRENT_YEAR);
+          let curDue = 0;
+          for (const f of curFridays) {
+            if (!getFridayPaymentStatus(CURRENT_YEAR, f.iso) && f.iso <= TODAY_ISO) curDue++;
+          }
+          if (curDue > 0) {
+            badge.textContent = String(curDue);
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+
+        // Filter pills UI
+        document.querySelectorAll('.friday-filter-btn').forEach((btn) => {
+          const active = btn.dataset.fridayFilter === fridayFilter;
+          btn.className = 'friday-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ' +
+            (active
+              ? 'bg-emeraldDeep text-white shadow-sm'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+        });
+
+        // Filtered Friday cards
+        const filtered = fridays.filter((f) => {
+          const isPaid = getFridayPaymentStatus(year, f.iso);
+          if (fridayFilter === 'paid') return isPaid;
+          if (fridayFilter === 'due') return !isPaid;
+          return true;
+        });
+
+        const grid = document.getElementById('fridayGrid');
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div class="col-span-full py-8 text-center text-sm text-slate-400">এই ফিল্টারে কোনো শুক্রবার নেই।</div>';
+          return;
+        }
+
+        // Identify closest upcoming or current Friday for highlight
+        const nextFridayIso = (fridays.find((f) => f.iso >= TODAY_ISO) || {}).iso;
+
+        grid.innerHTML = filtered.map((f) => {
+          const isPaid = getFridayPaymentStatus(year, f.iso);
+          const isHighlight = f.iso === nextFridayIso && year === CURRENT_YEAR;
+          return (
+            '<button type="button" data-action="toggle-friday" data-iso="' + f.iso + '" ' +
+            'class="status-pill flex flex-col items-center justify-center rounded-xl p-2.5 border text-center cursor-pointer ' +
+            (isPaid
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-900 hover:bg-emerald-100'
+              : 'bg-amber-50/75 border-amber-200 text-amber-900 hover:bg-amber-100') +
+            (isHighlight ? ' ring-2 ring-teal-600/40' : '') + '">' +
+              '<span class="text-[10px] font-medium opacity-75">সপ্তাহ ' + f.weekNum + '</span>' +
+              '<span class="text-xs font-bold leading-snug mt-0.5">' + f.labelBn + '</span>' +
+              '<span class="mt-1.5 inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold ' +
+              (isPaid ? 'bg-emerald-600 text-white' : 'bg-amber-200/90 text-amber-900') + '">' +
+                (isPaid ? 'পেইড' : 'বাকি') +
+              '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function toggleFridayPayment(iso) {
+        if (!state.friday) state.friday = createDefaultState().friday;
+        const year = state.selectedYear;
+        if (!state.friday.payments) state.friday.payments = {};
+        if (!state.friday.payments[year]) state.friday.payments[year] = {};
+
+        const currentlyPaid = Boolean(state.friday.payments[year][iso]);
+        const nextPaid = !currentlyPaid;
+        state.friday.payments[year][iso] = nextPaid;
+
+        const linkedKey = 'friday_' + iso;
+        const amt = Math.max(0, Number(state.friday.amount) || 0);
+        const catId = state.friday.categoryId || 'cat_friday';
+
+        if (nextPaid) {
+          if (state.friday.autoDeduct && amt > 0) {
+            if (!state.transactions.some((t) => t.linkedKey === linkedKey)) {
+              state.transactions.push({
+                id: uid('tx'),
+                type: 'disburse',
+                amount: amt,
+                categoryId: catId,
+                date: iso,
+                note: 'শুক্রবারের সাদাকা (' + iso + ')',
+                linkedKey,
+                createdAt: Date.now()
+              });
+            }
+            showToast('শুক্রবার (' + iso + ') পেইড ও ব্যালেন্স থেকে কাটা হয়েছে');
+          } else {
+            showToast('শুক্রবার (' + iso + ') পেইড হিসেবে চিহ্নিত হয়েছে');
+          }
+        } else {
+          const beforeLen = state.transactions.length;
+          state.transactions = state.transactions.filter((t) => t.linkedKey !== linkedKey);
+          if (state.transactions.length < beforeLen) {
+            showToast('শুক্রবার (' + iso + ') বাকি করা হয়েছে ও টাকা ব্যালেন্সে ফেরত এসেছে', 'warning');
+          } else {
+            showToast('শুক্রবার (' + iso + ') বাকি হিসেবে চিহ্নিত হয়েছে', 'warning');
+          }
+        }
+
+        saveState();
+        renderAll();
+      }
+
       function renderAll() {
         renderBranding();
         populateCategorySelects();
         populateYearSelect();
         renderDashboard();
         renderInstitutions();
+        renderFriday();
         renderCategories();
         renderLedger();
         refreshIcons();
@@ -1977,6 +2273,43 @@
           showToast(type === 'deposit' ? formatBDT(amount) + ' ব্যালেন্সে জমা হয়েছে!' : formatBDT(amount) + ' প্রদান রেকর্ড হয়েছে!');
         });
 
+        // Friday 52-week controls
+        document.getElementById('fridayYearSelect').addEventListener('change', (e) => {
+          state.selectedYear = parseInt(e.target.value, 10) || CURRENT_YEAR;
+          saveState();
+          renderAll();
+        });
+        document.getElementById('fridayAmountInput').addEventListener('input', (e) => {
+          if (!state.friday) state.friday = createDefaultState().friday;
+          state.friday.amount = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          renderFriday();
+        });
+        document.getElementById('toggleFridayAutoDeduct').addEventListener('change', (e) => {
+          if (!state.friday) state.friday = createDefaultState().friday;
+          state.friday.autoDeduct = e.target.checked;
+          saveState();
+          showToast(state.friday.autoDeduct
+            ? 'শুক্রবার পেইড করলে ব্যালেন্স থেকে অটো-কাটা চালু হয়েছে'
+            : 'অটো-কাটা বন্ধ হয়েছে (শুধু স্ট্যাটাস ট্র্যাক হবে)');
+        });
+        document.getElementById('fridayCategorySelect').addEventListener('change', (e) => {
+          if (!state.friday) state.friday = createDefaultState().friday;
+          state.friday.categoryId = e.target.value;
+          saveState();
+        });
+        document.querySelectorAll('.friday-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            fridayFilter = btn.dataset.fridayFilter || 'all';
+            renderFriday();
+          });
+        });
+        document.getElementById('fridayGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action="toggle-friday"]');
+          if (!btn) return;
+          toggleFridayPayment(btn.dataset.iso);
+        });
+
         // Institution year selector & auto-deduct toggle
         document.getElementById('instYearSelect').addEventListener('change', (e) => {
           state.selectedYear = parseInt(e.target.value, 10) || CURRENT_YEAR;
@@ -2142,6 +2475,14 @@
                   }
                 }
               }
+              // If linked to a Friday payment, mark it unpaid
+              if (tx.linkedKey && tx.linkedKey.startsWith('friday_')) {
+                const iso = tx.linkedKey.replace('friday_', '');
+                const y = iso.slice(0, 4);
+                if (state.friday && state.friday.payments && state.friday.payments[y]) {
+                  state.friday.payments[y][iso] = false;
+                }
+              }
               state.transactions = state.transactions.filter((t) => t.id !== txId);
               saveState();
               renderAll();
@@ -2188,6 +2529,7 @@
                 percentage: Number(parsed.percentage) || 2.5,
                 autoDeductInstitution: typeof parsed.autoDeductInstitution === 'boolean' ? parsed.autoDeductInstitution : true,
                 selectedYear: Number.isInteger(parsed.selectedYear) ? parsed.selectedYear : CURRENT_YEAR,
+                friday: (parsed.friday && typeof parsed.friday === 'object') ? parsed.friday : createDefaultState().friday,
                 categories: parsed.categories,
                 institutions: Array.isArray(parsed.institutions) ? parsed.institutions : [],
                 transactions: parsed.transactions
@@ -2281,6 +2623,7 @@
                 percentage: Number(parsed.percentage) || 2.5,
                 autoDeductInstitution: typeof parsed.autoDeductInstitution === 'boolean' ? parsed.autoDeductInstitution : true,
                 selectedYear: Number.isInteger(parsed.selectedYear) ? parsed.selectedYear : CURRENT_YEAR,
+                friday: (parsed.friday && typeof parsed.friday === 'object') ? parsed.friday : createDefaultState().friday,
                 categories: parsed.categories,
                 institutions: Array.isArray(parsed.institutions) ? parsed.institutions : [],
                 transactions: parsed.transactions
