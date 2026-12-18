@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sadaqah Tracker — মাসিক সাদাকা ও দান ব্যবস্থাপনা</title>
+  <meta name="theme-color" content="#0d4a46" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sadaqah Tracker" />
+  <meta name="application-name" content="Sadaqah Tracker" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: '#064e3b',
+            emeraldMid: '#065f46',
+            goldAccent: '#d97706',
+            goldSoft: '#fef3c7',
+          },
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Inter"', 'system-ui', 'sans-serif'],
+            num: ['"Inter"', '"Hind Siliguri"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+      background-color: #f4f7f5;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-num {
+      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-pattern {
+      background-color: #064e3b;
+      background-image:
+        radial-gradient(circle at 85% 15%, rgba(217, 119, 6, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.25) 0%, transparent 48%),
+        linear-gradient(135deg, #064e3b 0%, #065f46 55%, #047857 100%);
+    }
+    .school-style-header {
+      background: linear-gradient(135deg, #0b4a4a 0%, #0d4a46 42%, #0e3d3a 75%, #064e3b 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .school-style-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(20, 184, 166, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(245, 158, 11, 0.12) 0%, transparent 42%);
+      pointer-events: none;
+    }
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      backdrop-filter: blur(6px);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .glass-pill:hover {
+      background: rgba(255, 255, 255, 0.20);
+    }
+    .tab-btn {
+      position: relative;
+      border-bottom: 2px solid transparent;
+      border-radius: 0.5rem 0.5rem 0 0;
+    }
+    .tab-btn.active {
+      background-color: #ecfdf5;
+      color: #0b4a4a;
+      font-weight: 700;
+      border-bottom: 2.5px solid #0b4a4a;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+    .status-pill {
+      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .status-pill:active {
+      transform: scale(0.95);
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header (Centered Institutional Style) -->
+  <header class="z-30 shadow-sm">
+    <div class="school-style-header text-white">
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-5 sm:pt-7 sm:pb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <!-- Left Action Buttons -->
+          <div class="lg:col-span-3 flex flex-wrap justify-center lg:justify-start gap-2 order-2 lg:order-1">
+            <button
+              id="btnOpenExpenseHeader"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-sm border border-teal-400/30 transition"
+            >
+              <i data-lucide="hand-heart" class="w-3.5 h-3.5"></i>
+              <span>দান প্রদান</span>
+            </button>
+            <button
+              id="btnOpenCustomize"
+              type="button"
+              class="glass-pill inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold"
+            >
+              <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+              <span>কাস্টমাইজ</span>
+            </button>
+            <label
+              class="glass-pill inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+              title="নিজের পছন্দের লোগো আপলোড করুন"
+            >
+              <i data-lucide="image" class="w-3.5 h-3.5"></i>
+              <span>লোগো পরিবর্তন</span>
+              <input id="inputCustomLogo" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button
+              id="btnOpenDepositHeader"
+              type="button"
+              class="glass-pill inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold"
+            >
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+              <span>জমা যোগ</span>
+            </button>
+          </div>
+
+          <!-- Center Logo & Titles -->
+          <div class="lg:col-span-6 flex flex-col items-center text-center order-1 lg:order-2">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-white p-1 shadow-xl ring-2 ring-amber-400/60 mb-2.5 shrink-0">
+              <img
+                id="headerLogoImg"
+                src="data:image/jpeg;base64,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"
+                alt="Sadaqah Tracker Logo"
+                class="w-full h-full object-cover rounded-full bg-emeraldDeep"
+              />
+            </div>
+            <h1 id="headerTitleText" class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-snug">
+              Sadaqah Tracker
+            </h1>
+            <p id="headerOwnerText" class="text-xs sm:text-sm font-semibold text-amber-300 mt-0.5 leading-snug">
+              মাসিক সাদাকা ও দান ব্যবস্থাপনা
+            </p>
+            <p id="headerSubtitleText" class="text-[11px] sm:text-xs text-teal-100/85 mt-0.5 leading-snug">
+              ব্যক্তিগত বেতন ও প্রাতিষ্ঠানিক দানের সুসংগঠিত হিসাব
+            </p>
+          </div>
+
+          <!-- Right Action Buttons -->
+          <div class="lg:col-span-3 flex flex-wrap justify-center lg:justify-end gap-2 order-3">
+            <button
+              id="btnHeaderBackup"
+              type="button"
+              class="glass-pill inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>ব্যাকআপ</span>
+            </button>
+            <label
+              class="glass-pill inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+            >
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>রিস্টোর</span>
+              <input id="inputHeaderRestore" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button
+              id="btnInstallApp"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-white shadow-sm transition"
+            >
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+              <span>Install App</span>
+            </button>
+            <button
+              id="btnOpenGuide"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 shadow-sm transition"
+            >
+              <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+              <span>গাইড</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Centered White Navigation Bar -->
+    <div class="bg-white border-b border-slate-200/90 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6">
+        <nav class="flex items-center justify-start sm:justify-center gap-1 sm:gap-2 overflow-x-auto scrollbar-thin pt-1.5" aria-label="Main Tabs">
+          <button type="button" data-tab="dashboard" class="tab-btn active whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-emeraldDeep hover:bg-slate-50 transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>ড্যাশবোর্ড</span>
+          </button>
+          <button type="button" data-tab="institutions" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-emeraldDeep hover:bg-slate-50 transition">
+            <i data-lucide="building-2" class="w-4 h-4"></i>
+            <span>প্রতিষ্ঠান ট্র্যাকার</span>
+            <span id="navDueBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800 font-num">0</span>
+          </button>
+          <button type="button" data-tab="categories" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-emeraldDeep hover:bg-slate-50 transition">
+            <i data-lucide="tags" class="w-4 h-4"></i>
+            <span>খাত কাস্টমাইজ</span>
+          </button>
+          <button type="button" data-tab="ledger" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-emeraldDeep hover:bg-slate-50 transition">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            <span>হিসাব ও ইতিহাস</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-6">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <!-- Hero Balance Banner -->
+      <div class="hero-pattern rounded-3xl p-5 sm:p-7 text-white shadow-lg relative overflow-hidden">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex items-center gap-2 text-emerald-100/90 text-xs sm:text-sm font-medium">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15">
+                <i data-lucide="wallet" class="w-3.5 h-3.5 text-amber-300"></i>
+                বর্তমান সাদাকা ব্যালেন্স
+              </span>
+              <span id="currentMonthLabel" class="text-emerald-100/80"></span>
+            </div>
+
+            <div class="flex flex-wrap items-baseline gap-3">
+              <div id="kpiBalance" class="text-4xl sm:text-5xl font-bold tracking-tight font-num">৳ 0</div>
+              <span id="kpiBalanceStatus" class="text-xs px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 font-medium">
+                প্রস্তুত
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-2 max-w-lg">
+              <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10">
+                <div class="text-[11px] sm:text-xs text-emerald-100/80">মোট জমা</div>
+                <div id="kpiTotalIn" class="text-base sm:text-lg font-bold font-num mt-0.5">৳ 0</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10">
+                <div class="text-[11px] sm:text-xs text-emerald-100/80">মোট প্রদান</div>
+                <div id="kpiTotalOut" class="text-base sm:text-lg font-bold font-num mt-0.5 text-amber-200">৳ 0</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10">
+                <div class="text-[11px] sm:text-xs text-emerald-100/80">মাসিক বরাদ্দ</div>
+                <div id="kpiMonthlyTarget" class="text-base sm:text-lg font-bold font-num mt-0.5 text-emerald-200">৳ 0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Salary & % Quick Calculator inside Hero -->
+          <div class="lg:col-span-5 bg-white text-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm sm:text-base font-bold text-emeraldDeep flex items-center gap-2">
+                <i data-lucide="calculator" class="w-4 h-4 text-amber-600"></i>
+                বেতন ও সাদাকা ক্যালকুলেটর
+              </h2>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emeraldDeep font-medium">অটো হিসাব</span>
+            </div>
+
+            <div class="grid grid-cols-12 gap-3">
+              <div class="col-span-7">
+                <label for="salaryInput" class="block text-xs font-medium text-slate-600 mb-1">মাসিক বেতন (৳)</label>
+                <input
+                  id="salaryInput"
+                  type="number"
+                  min="0"
+                  step="100"
+                  placeholder="যেমন: 50000"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep focus:ring-2 focus:ring-emerald-900/15 outline-none text-sm font-semibold font-num transition"
+                />
+              </div>
+              <div class="col-span-5">
+                <label for="percentInput" class="block text-xs font-medium text-slate-600 mb-1">সাদাকা হার (%)</label>
+                <input
+                  id="percentInput"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.25"
+                  placeholder="যেমন: 2.5"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep focus:ring-2 focus:ring-emerald-900/15 outline-none text-sm font-semibold font-num transition"
+                />
+              </div>
+            </div>
+
+            <!-- Preset % pills -->
+            <div class="flex items-center gap-1.5 mt-2.5 flex-wrap">
+              <span class="text-[11px] text-slate-400 mr-0.5">দ্রুত হার:</span>
+              <button type="button" data-pct="1" class="pct-preset px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emeraldDeep text-slate-600 font-num transition">1%</button>
+              <button type="button" data-pct="2.5" class="pct-preset px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emeraldDeep text-slate-600 font-num transition">2.5%</button>
+              <button type="button" data-pct="5" class="pct-preset px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emeraldDeep text-slate-600 font-num transition">5%</button>
+              <button type="button" data-pct="10" class="pct-preset px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emeraldDeep text-slate-600 font-num transition">10%</button>
+            </div>
+
+            <div class="mt-3.5 p-3 rounded-xl bg-emerald-50/80 border border-emerald-200/70 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] text-emerald-800/80">এই মাসের হিসাবকৃত সাদাকা</div>
+                <div id="calcMonthlyAmount" class="text-xl font-bold text-emeraldDeep font-num">৳ 0</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] text-slate-500">মাস নির্বাচন</div>
+                <input
+                  id="depositMonthPicker"
+                  type="month"
+                  class="text-xs font-medium text-slate-700 bg-white border border-emerald-200 rounded-lg px-2 py-1 outline-none focus:border-emeraldDeep font-num"
+                />
+              </div>
+            </div>
+
+            <button
+              id="btnAddMonthlySalarySadaqah"
+              type="button"
+              class="mt-3 w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-sm transition"
+            >
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>ব্যালেন্সে জমা করুন</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Institutional Due Summary Strip + Quick Actions -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emeraldDeep flex items-center justify-center shrink-0">
+              <i data-lucide="building-2" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">মোট প্রতিষ্ঠান</div>
+              <div id="statInstCount" class="text-xl font-bold text-slate-900 font-num">0 টি</div>
+              <div id="statInstMonthly" class="text-[11px] text-slate-500 truncate">মাসিক প্রতিশ্রুতি: ৳ 0</div>
+            </div>
+          </div>
+          <button type="button" data-goto-tab="institutions" class="goto-tab-btn text-xs font-semibold text-emeraldDeep hover:underline whitespace-nowrap">
+            দেখুন →
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">এই বছরের প্রতিষ্ঠানে বাকি</div>
+              <div id="statInstDueAmount" class="text-xl font-bold text-amber-700 font-num">৳ 0</div>
+              <div id="statInstDueMonths" class="text-[11px] text-slate-500 truncate">0 টি মাসের কিস্তি বাকি</div>
+            </div>
+          </div>
+          <button type="button" data-goto-tab="institutions" class="goto-tab-btn text-xs font-semibold text-amber-700 hover:underline whitespace-nowrap">
+            পরিশোধ →
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">এই বছরে প্রতিষ্ঠানে পেইড</div>
+              <div id="statInstPaidAmount" class="text-xl font-bold text-teal-700 font-num">৳ 0</div>
+              <div id="statInstPaidMonths" class="text-[11px] text-slate-500 truncate">0 টি মাসের কিস্তি পেইড</div>
+            </div>
+          </div>
+          <button type="button" data-goto-tab="ledger" class="goto-tab-btn text-xs font-semibold text-teal-700 hover:underline whitespace-nowrap">
+            হিসাব →
+          </button>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-emeraldDeep"></i>
+              খাতভিত্তিক দানের চিত্র
+            </h3>
+            <span class="text-xs text-slate-400">মোট প্রদান</span>
+          </div>
+          <div class="relative h-64 w-full flex items-center justify-center">
+            <canvas id="categoryChart"></canvas>
+            <div id="categoryChartEmpty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center text-slate-400 text-sm">
+              <i data-lucide="pie-chart" class="w-8 h-8 mb-1.5 opacity-40"></i>
+              এখনও কোনো প্রদান রেকর্ড নেই
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-emeraldDeep"></i>
+              মাসিক জমা বনাম প্রদান (<span id="chartYearLabel" class="font-num">2026</span>)
+            </h3>
+            <div class="flex items-center gap-3 text-[11px] text-slate-500">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-700 inline-block"></span>জমা</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>প্রদান</span>
+            </div>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity & Quick Disbursement -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Quick Disbursement Form -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2 mb-4">
+            <i data-lucide="hand-heart" class="w-4 h-4 text-amber-600"></i>
+            দ্রুত সাদাকা প্রদান রেকর্ড করুন
+          </h3>
+          <form id="quickDisburseForm" class="space-y-3.5">
+            <div>
+              <label for="quickCategory" class="block text-xs font-medium text-slate-600 mb-1">প্রদানের খাত</label>
+              <select
+                id="quickCategory"
+                required
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep focus:ring-2 focus:ring-emerald-900/15 outline-none text-sm transition"
+              ></select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="quickAmount" class="block text-xs font-medium text-slate-600 mb-1">পরিমাণ (৳)</label>
+                <input
+                  id="quickAmount"
+                  type="number"
+                  min="1"
+                  step="any"
+                  required
+                  placeholder="যেমন: 500"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep focus:ring-2 focus:ring-emerald-900/15 outline-none text-sm font-semibold font-num transition"
+                />
+              </div>
+              <div>
+                <label for="quickDate" class="block text-xs font-medium text-slate-600 mb-1">তারিখ</label>
+                <input
+                  id="quickDate"
+                  type="date"
+                  required
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep focus:ring-2 focus:ring-emerald-900/15 outline-none text-sm font-num transition"
+                />
+              </div>
+            </div>
+            <div>
+              <label for="quickNote" class="block text-xs font-medium text-slate-600 mb-1">বিবরণ / প্রাপক (ঐচ্ছিক)</label>
+              <input
+                id="quickNote"
+                type="text"
+                placeholder="যেমন: অসহায় পরিবারকে খাদ্য সহায়তা"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep focus:ring-2 focus:ring-emerald-900/15 outline-none text-sm transition"
+              />
+            </div>
+            <button
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition"
+            >
+              <i data-lucide="send" class="w-4 h-4 text-amber-300"></i>
+              <span>ব্যালেন্স থেকে কেটে রেকর্ড করুন</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="clock-4" class="w-4 h-4 text-emeraldDeep"></i>
+              সাম্প্রতিক লেনদেন
+            </h3>
+            <button type="button" data-goto-tab="ledger" class="goto-tab-btn text-xs font-semibold text-emeraldDeep hover:underline">
+              সব দেখুন →
+            </button>
+          </div>
+          <div id="recentTransactionsList" class="divide-y divide-slate-100 flex-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: INSTITUTIONS ==================== -->
+    <section id="tab-institutions" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-emeraldDeep flex items-center gap-2">
+            <i data-lucide="building-2" class="w-5 h-5 text-amber-600"></i>
+            প্রতিষ্ঠানভিত্তিক মাসিক দান ট্র্যাকার
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            প্রতিটি প্রতিষ্ঠানের পাশে ১২ মাসের স্ট্যাটাস বাটনে ক্লিক করে <span class="font-semibold text-amber-700">বাকি</span> ও <span class="font-semibold text-emerald-700">পেইড</span> পরিবর্তন করুন।
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200">
+            <label for="instYearSelect" class="text-xs font-medium text-slate-600">বছর:</label>
+            <select id="instYearSelect" class="bg-transparent text-sm font-bold text-emeraldDeep outline-none font-num cursor-pointer"></select>
+          </div>
+
+          <button
+            id="btnOpenAddInstitution"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white text-sm font-semibold shadow-sm transition"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>নতুন প্রতিষ্ঠান</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Auto-deduct option bar + Year totals -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+        <div class="md:col-span-5 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-emeraldDeep">সাদাকা ব্যালেন্স থেকে অটো-কাটুন</div>
+            <div class="text-xs text-emerald-800/80">কোনো মাস "পেইড" করলে সেটি লেনদেনে খরচ হিসেবে যুক্ত হবে এবং "বাকি" করলে বাদ যাবে।</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="toggleAutoDeduct" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emeraldDeep"></div>
+          </label>
+        </div>
+
+        <div class="md:col-span-7 grid grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm text-center">
+            <div class="text-[11px] text-slate-500">বার্ষিক মোট লক্ষ্য</div>
+            <div id="instYearTotalTarget" class="text-base sm:text-lg font-bold text-slate-800 font-num mt-0.5">৳ 0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm text-center">
+            <div class="text-[11px] text-emerald-700">পেইড (মোট)</div>
+            <div id="instYearTotalPaid" class="text-base sm:text-lg font-bold text-emerald-700 font-num mt-0.5">৳ 0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-sm text-center">
+            <div class="text-[11px] text-amber-700">বাকি (মোট)</div>
+            <div id="instYearTotalDue" class="text-base sm:text-lg font-bold text-amber-700 font-num mt-0.5">৳ 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Institutions Matrix Container -->
+      <div id="institutionsContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: CATEGORIES ==================== -->
+    <section id="tab-categories" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-emeraldDeep flex items-center gap-2">
+            <i data-lucide="tags" class="w-5 h-5 text-amber-600"></i>
+            দানের খাত কাস্টমাইজ করুন
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            আপনার পছন্দমতো নতুন খাত যোগ করুন, নাম বা রঙ পরিবর্তন করুন, অথবা অপ্রয়োজনীয় খাত মুছে ফেলুন।
+          </p>
+        </div>
+        <button
+          id="btnOpenAddCategory"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white text-sm font-semibold shadow-sm transition shrink-0"
+        >
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>নতুন খাত যোগ করুন</span>
+        </button>
+      </div>
+
+      <div id="categoriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 4: LEDGER & HISTORY ==================== -->
+    <section id="tab-ledger" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-emeraldDeep flex items-center gap-2">
+              <i data-lucide="history" class="w-5 h-5 text-amber-600"></i>
+              সম্পূর্ণ হিসাব ও লেনদেনের ইতিহাস
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">সকল সাদাকা জমা ও প্রদানের পূর্ণাঙ্গ তালিকা এবং ব্যাকআপ অপশন।</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnOpenDepositLedger" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emeraldDeep hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold transition">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+              জমা যোগ
+            </button>
+            <button id="btnOpenExpenseLedger" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emeraldDeep text-white hover:bg-emeraldMid text-xs font-semibold transition">
+              <i data-lucide="minus-circle" class="w-3.5 h-3.5 text-amber-300"></i>
+              দান প্রদান
+            </button>
+            <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              CSV
+            </button>
+            <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              ব্যাকআপ
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              রিস্টোর
+              <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
+          <div class="sm:col-span-5 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="ledgerSearch"
+              type="text"
+              placeholder="বিবরণ, প্রতিষ্ঠান বা খাত খুঁজুন..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm"
+            />
+          </div>
+          <div class="sm:col-span-3">
+            <select id="ledgerTypeFilter" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm">
+              <option value="all">সকল ধরন (জমা ও প্রদান)</option>
+              <option value="deposit">শুধু জমা (+)</option>
+              <option value="disburse">শুধু প্রদান (−)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="ledgerCategoryFilter" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm"></select>
+          </div>
+          <div class="sm:col-span-1 flex items-center justify-end">
+            <button id="btnResetDemoData" type="button" title="সব ডেটা রিসেট" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ledger Table -->
+        <div class="overflow-x-auto scrollbar-thin rounded-xl border border-slate-200/80">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-xs font-semibold border-b border-slate-200">
+                <th class="py-3 px-4">তারিখ</th>
+                <th class="py-3 px-4">ধরন</th>
+                <th class="py-3 px-4">খাত / উৎস</th>
+                <th class="py-3 px-4">বিবরণ</th>
+                <th class="py-3 px-4 text-right">পরিমাণ (৳)</th>
+                <th class="py-3 px-3 text-center">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="ledgerSummaryBar" class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200/70"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-5 text-center text-xs text-slate-400 border-t border-slate-200/60 mt-4">
+    Sadaqah Tracker — আপনার সকল হিসাব আপনার ব্রাউজারে নিরাপদভাবে সংরক্ষিত থাকে।
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Add/Edit Deposit or Disbursement -->
+  <div id="txModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="txModalTitle" class="text-base font-bold text-emeraldDeep">নতুন লেনদেন</h3>
+        <button type="button" data-close-modal="txModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="txForm" class="space-y-3.5">
+        <input type="hidden" id="txType" value="disburse" />
+        <div id="txCategoryWrapper">
+          <label for="txCategory" class="block text-xs font-medium text-slate-600 mb-1">প্রদানের খাত</label>
+          <select id="txCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="txAmount" class="block text-xs font-medium text-slate-600 mb-1">পরিমাণ (৳)</label>
+            <input id="txAmount" type="number" min="1" step="any" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm font-semibold font-num" />
+          </div>
+          <div>
+            <label for="txDate" class="block text-xs font-medium text-slate-600 mb-1">তারিখ</label>
+            <input id="txDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm font-num" />
+          </div>
+        </div>
+        <div>
+          <label for="txNote" class="block text-xs font-medium text-slate-600 mb-1">বিবরণ / উৎস / প্রাপক</label>
+          <input id="txNote" type="text" placeholder="সংক্ষিপ্ত নোট লিখুন" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="txModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">বাতিল</button>
+          <button id="txSubmitBtn" type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emeraldDeep text-white hover:bg-emeraldMid shadow-sm">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Institution -->
+  <div id="instModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="instModalTitle" class="text-base font-bold text-emeraldDeep">নতুন প্রতিষ্ঠান যোগ করুন</h3>
+        <button type="button" data-close-modal="instModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="instForm" class="space-y-3.5">
+        <input type="hidden" id="instEditId" value="" />
+        <div>
+          <label for="instName" class="block text-xs font-medium text-slate-600 mb-1">প্রতিষ্ঠানের নাম</label>
+          <input id="instName" type="text" required placeholder="যেমন: আল-নূর মাদরাসা ও এতিমখানা" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="instAmount" class="block text-xs font-medium text-slate-600 mb-1">মাসিক নির্ধারিত দান (৳)</label>
+            <input id="instAmount" type="number" min="1" step="any" required placeholder="যেমন: 1000" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm font-semibold font-num" />
+          </div>
+          <div>
+            <label for="instCategory" class="block text-xs font-medium text-slate-600 mb-1">সংশ্লিষ্ট খাত</label>
+            <select id="instCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm"></select>
+          </div>
+        </div>
+        <div>
+          <label for="instNote" class="block text-xs font-medium text-slate-600 mb-1">ঠিকানা / মাধ্যম / নোট (ঐচ্ছিক)</label>
+          <input id="instNote" type="text" placeholder="যেমন: বিকাশ / ব্যাংক / সরাসরি" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="instModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emeraldDeep text-white hover:bg-emeraldMid shadow-sm">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Category -->
+  <div id="catModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 sm:p-6 animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="catModalTitle" class="text-base font-bold text-emeraldDeep">নতুন খাত যোগ করুন</h3>
+        <button type="button" data-close-modal="catModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="catForm" class="space-y-4">
+        <input type="hidden" id="catEditId" value="" />
+        <div>
+          <label for="catName" class="block text-xs font-medium text-slate-600 mb-1">খাতের নাম</label>
+          <input id="catName" type="text" required placeholder="যেমন: পানি ও নলকূপ প্রকল্প" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-2">রঙ নির্বাচন করুন</label>
+          <div id="catColorPicker" class="flex flex-wrap gap-2"></div>
+          <input type="hidden" id="catColor" value="#059669" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="catModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emeraldDeep text-white hover:bg-emeraldMid shadow-sm">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Custom Confirm -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 sm:p-6 animate-slide-up">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirmTitle" class="text-base font-bold text-slate-800">নিশ্চিত করুন</h3>
+          <p id="confirmMessage" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">বাতিল</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 shadow-sm">নিশ্চিত</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Customize Header -->
+  <div id="customizeModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-emeraldDeep flex items-center gap-2">
+          <i data-lucide="settings" class="w-4 h-4 text-amber-600"></i>
+          হেডার কাস্টমাইজ করুন
+        </h3>
+        <button type="button" data-close-modal="customizeModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="customizeForm" class="space-y-3.5">
+        <div>
+          <label for="custTitle" class="block text-xs font-medium text-slate-600 mb-1">অ্যাপের শিরোনাম</label>
+          <input id="custTitle" type="text" required placeholder="Sadaqah Tracker" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm" />
+        </div>
+        <div>
+          <label for="custOwner" class="block text-xs font-medium text-slate-600 mb-1">আপনার নাম / উপ-শিরোনাম (হলুদ লেখা)</label>
+          <input id="custOwner" type="text" placeholder="যেমন: মোঃ আব্দুর রহমান" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm" />
+        </div>
+        <div>
+          <label for="custSubtitle" class="block text-xs font-medium text-slate-600 mb-1">সংক্ষিপ্ত বিবরণ (নিচের ছোট লেখা)</label>
+          <input id="custSubtitle" type="text" placeholder="ব্যক্তিগত বেতন ও প্রাতিষ্ঠানিক দানের সুসংগঠিত হিসাব" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emeraldDeep outline-none text-sm" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button id="btnResetLogo" type="button" class="text-xs font-semibold text-rose-600 hover:underline">ডিফল্ট লোগো ফিরিয়ে আনুন</button>
+          <div class="flex items-center gap-2">
+            <button type="button" data-close-modal="customizeModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">বাতিল</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emeraldDeep text-white hover:bg-emeraldMid shadow-sm">সংরক্ষণ করুন</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Guide -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 sm:p-6 animate-slide-up max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-emeraldDeep flex items-center gap-2">
+          <i data-lucide="book-open" class="w-4 h-4 text-amber-600"></i>
+          ব্যবহার নির্দেশিকা (Quick Guide)
+        </h3>
+        <button type="button" data-close-modal="guideModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70">
+          <strong class="text-emeraldDeep">১. মাসিক সাদাকা হিসাব ও জমা:</strong> ড্যাশবোর্ডে আপনার বেতন এবং % লিখে <strong>ব্যালেন্সে জমা করুন</strong> বাটনে ক্লিক করুন। প্রতি মাসের জমা ব্যালেন্সে যোগ হতে থাকবে।
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/70">
+          <strong class="text-amber-800">২. প্রদানের খাত থেকে কাটা:</strong> যেকোনো খাতে দান করার পর <strong>দান প্রদান</strong> বাটনে ক্লিক করে খাত, পরিমাণ ও তারিখ দিয়ে সেভ করলে ব্যালেন্স থেকে অটোমেটিক কাটা যাবে।
+        </div>
+        <div class="p-3 rounded-xl bg-teal-50 border border-teal-200/70">
+          <strong class="text-teal-800">৩. প্রতিষ্ঠানে ১২ মাসের স্ট্যাটাস:</strong> <strong>প্রতিষ্ঠান ট্র্যাকার</strong> ট্যাবে গিয়ে প্রতিটি প্রতিষ্ঠানের পাশে ১২ মাসের বাটনে ক্লিক করে <strong>বাকি</strong> ও <strong>পেইড</strong> পরিবর্তন করতে পারবেন।
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <strong class="text-slate-800">৪. Recent App-এ নিজস্ব লোগো (PWA):</strong> GitHub Pages-এ আপলোড করে Chrome দিয়ে খুলে <strong>Install App</strong> বাটনে চাপ দিন। এতে এটি আসল অ্যাপের মতো ইনস্টল হবে এবং Recent Apps-এ Chrome নয় বরং <strong>Sadaqah Tracker</strong>-এর নিজস্ব লোগো দেখাবে।
+        </div>
+      </div>
+      <div class="flex justify-end mt-5">
+        <button type="button" data-close-modal="guideModal" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emeraldDeep text-white hover:bg-emeraldMid">বুঝেছি</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Install App Instructions -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 animate-slide-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-emeraldDeep flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i>
+          অ্যাপ হিসেবে ইনস্টল করুন
+        </h3>
+        <button type="button" data-close-modal="installModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+        <p>GitHub Pages লিংকটি ফোনের <strong>Google Chrome</strong>-এ ওপেন করার পর:</p>
+        <ol class="list-decimal list-inside space-y-1.5 text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <li>উপরের ডানপাশের <strong>⋮ (তিন ডট)</strong> মেনুতে ট্যাপ করুন।</li>
+          <li><strong>Install app</strong> বা <strong>Add to Home screen</strong> সিলেক্ট করুন।</li>
+          <li><strong>Install</strong> নিশ্চিত করুন।</li>
+        </ol>
+        <p class="text-xs text-emerald-800 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+          এভাবে ইনস্টল করলে হোম স্ক্রিন থেকে ওপেন করার সময় ব্রাউজারের বার দেখাবে না এবং Android-এর <strong>Recent Apps</strong>-এ Chrome নয়, বরং এই অ্যাপের নিজস্ব লোগো দেখাবে।
+        </p>
+      </div>
+      <div class="flex justify-end mt-4">
+        <button type="button" data-close-modal="installModal" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emeraldDeep text-white hover:bg-emeraldMid">ঠিক আছে</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'sadaqah_tracker_state_v1';
+
+      const MONTHS_BN = [
+        'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল',
+        'মে', 'জুন', 'জুলাই', 'আগস্ট',
+        'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+      ];
+
+      const MONTHS_SHORT_BN = [
+        'জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল',
+        'মে', 'জুন', 'জুলাই', 'আগস্ট',
+        'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'
+      ];
+
+      const COLOR_PALETTE = [
+        '#059669', '#0d9488', '#0284c7', '#4f46e5',
+        '#7c3aed', '#db2777', '#e11d48', '#d97706',
+        '#ca8a04', '#475569'
+      ];
+
+      const now = new Date();
+      const CURRENT_YEAR = now.getFullYear();
+      const CURRENT_MONTH = now.getMonth(); // 0..11
+      const TODAY_ISO = formatDateISO(now);
+      const CURRENT_MONTH_ISO = CURRENT_YEAR + '-' + String(CURRENT_MONTH + 1).padStart(2, '0');
+
+      function formatDateISO(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function formatBDT(num) {
+        const n = Number(num);
+        if (!Number.isFinite(n)) return '৳ 0';
+        const isNeg = n < 0;
+        const abs = Math.abs(n);
+        const formatted = abs.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        return (isNeg ? '−৳ ' : '৳ ') + formatted;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function createDefaultState() {
+        const y = CURRENT_YEAR;
+        return {
+          branding: {
+            title: 'Sadaqah Tracker',
+            owner: 'মাসিক সাদাকা ও দান ব্যবস্থাপনা',
+            subtitle: 'ব্যক্তিগত বেতন ও প্রাতিষ্ঠানিক দানের সুসংগঠিত হিসাব',
+            customLogo: ''
+          },
+          salary: 50000,
+          percentage: 2.5,
+          autoDeductInstitution: true,
+          selectedYear: y,
+          categories: [
+            { id: 'cat_poor', name: 'গরীব ও অসহায়', color: '#059669' },
+            { id: 'cat_orphan', name: 'এতিমখানা', color: '#d97706' },
+            { id: 'cat_mosque', name: 'মসজিদ ও মাদরাসা', color: '#0d9488' },
+            { id: 'cat_medical', name: 'চিকিৎসা সহায়তা', color: '#e11d48' },
+            { id: 'cat_food', name: 'খাদ্য বিতরণ', color: '#0284c7' },
+            { id: 'cat_edu', name: 'শিক্ষা সহায়তা', color: '#7c3aed' },
+            { id: 'cat_other', name: 'অন্যান্য', color: '#475569' }
+          ],
+          institutions: [
+            {
+              id: 'inst_masjid',
+              name: 'স্থানীয় জামে মসজিদ',
+              monthlyAmount: 500,
+              categoryId: 'cat_mosque',
+              note: 'মাসিক নিয়মিত দান',
+              payments: {
+                [y]: {}
+              }
+            },
+            {
+              id: 'inst_madrasa',
+              name: 'নূরানি মাদরাসা ও এতিমখানা',
+              monthlyAmount: 1000,
+              categoryId: 'cat_orphan',
+              note: 'বিকাশ / সরাসরি',
+              payments: {
+                [y]: {}
+              }
+            }
+          ],
+          transactions: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return createDefaultState();
+          const defB = createDefaultState().branding;
+          const b = (parsed.branding && typeof parsed.branding === 'object') ? parsed.branding : {};
+          return {
+            branding: {
+              title: typeof b.title === 'string' && b.title.trim() ? b.title : defB.title,
+              owner: typeof b.owner === 'string' ? b.owner : defB.owner,
+              subtitle: typeof b.subtitle === 'string' ? b.subtitle : defB.subtitle,
+              customLogo: typeof b.customLogo === 'string' ? b.customLogo : ''
+            },
+            salary: Number.isFinite(Number(parsed.salary)) ? Number(parsed.salary) : 0,
+            percentage: Number.isFinite(Number(parsed.percentage)) ? Number(parsed.percentage) : 2.5,
+            autoDeductInstitution: typeof parsed.autoDeductInstitution === 'boolean' ? parsed.autoDeductInstitution : true,
+            selectedYear: Number.isInteger(parsed.selectedYear) ? parsed.selectedYear : CURRENT_YEAR,
+            categories: Array.isArray(parsed.categories) && parsed.categories.length > 0 ? parsed.categories : createDefaultState().categories,
+            institutions: Array.isArray(parsed.institutions) ? parsed.institutions : [],
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+          };
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // ignore storage quota / privacy mode issues
+        }
+      }
+
+      let state = loadState();
+      let activeTab = 'dashboard';
+      let categoryChartInstance = null;
+      let monthlyChartInstance = null;
+      let pendingConfirmCallback = null;
+
+      // ---------- Calculations ----------
+      function getMonthlySadaqah() {
+        const s = Math.max(0, Number(state.salary) || 0);
+        const p = Math.max(0, Math.min(100, Number(state.percentage) || 0));
+        return Math.round(s * (p / 100) * 100) / 100;
+      }
+
+      function getTotals() {
+        let totalIn = 0;
+        let totalOut = 0;
+        for (const tx of state.transactions) {
+          const amt = Number(tx.amount) || 0;
+          if (tx.type === 'deposit') totalIn += amt;
+          else if (tx.type === 'disburse') totalOut += amt;
+        }
+        return {
+          totalIn,
+          totalOut,
+          balance: totalIn - totalOut
+        };
+      }
+
+      function getCategoryById(id) {
+        return state.categories.find((c) => c.id === id) || { id: 'cat_other', name: 'অন্যান্য', color: '#64748b' };
+      }
+
+      function getInstitutionPaymentStatus(inst, year, monthIdx) {
+        if (!inst.payments || !inst.payments[year]) return false;
+        return Boolean(inst.payments[year][monthIdx]);
+      }
+
+      function getYearInstitutionStats(year) {
+        let totalTarget = 0;
+        let totalPaid = 0;
+        let totalDue = 0;
+        let paidMonths = 0;
+        let dueMonths = 0;
+        let monthlyTotal = 0;
+
+        for (const inst of state.institutions) {
+          const amt = Math.max(0, Number(inst.monthlyAmount) || 0);
+          monthlyTotal += amt;
+          totalTarget += amt * 12;
+          for (let m = 0; m < 12; m++) {
+            if (getInstitutionPaymentStatus(inst, year, m)) {
+              totalPaid += amt;
+              paidMonths++;
+            } else {
+              totalDue += amt;
+              dueMonths++;
+            }
+          }
+        }
+        return { totalTarget, totalPaid, totalDue, paidMonths, dueMonths, monthlyTotal };
+      }
+
+      // ---------- Toast & Confirm ----------
+      function showToast(message, variant) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const colors = variant === 'error'
+          ? 'bg-rose-600 text-white'
+          : variant === 'warning'
+            ? 'bg-amber-600 text-white'
+            : 'bg-emeraldDeep text-white';
+        toast.className = 'pointer-events-auto animate-slide-up rounded-xl px-4 py-3 text-sm font-medium shadow-lg flex items-center gap-2 ' + colors;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        pendingConfirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      // ---------- Tabs ----------
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== 'tab-' + tabName);
+        });
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === tabName);
+        });
+        if (tabName === 'dashboard') {
+          setTimeout(renderCharts, 30);
+        }
+        refreshIcons();
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // ---------- Dropdowns ----------
+      function populateCategorySelects() {
+        const optionsHtml = state.categories.map((c) =>
+          '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>'
+        ).join('');
+
+        ['quickCategory', 'txCategory', 'instCategory'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const prev = el.value;
+          el.innerHTML = optionsHtml;
+          if (state.categories.some((c) => c.id === prev)) el.value = prev;
+        });
+
+        const filterEl = document.getElementById('ledgerCategoryFilter');
+        if (filterEl) {
+          const prev = filterEl.value || 'all';
+          filterEl.innerHTML =
+            '<option value="all">সকল খাত</option>' +
+            '<option value="__deposit__">মাসিক সাদাকা জমা</option>' +
+            optionsHtml;
+          if (prev && Array.from(filterEl.options).some((o) => o.value === prev)) {
+            filterEl.value = prev;
+          }
+        }
+      }
+
+      function populateYearSelect() {
+        const sel = document.getElementById('instYearSelect');
+        if (!sel) return;
+        const years = [];
+        for (let y = CURRENT_YEAR - 2; y <= CURRENT_YEAR + 3; y++) years.push(y);
+        if (!years.includes(state.selectedYear)) years.push(state.selectedYear);
+        years.sort((a, b) => a - b);
+        sel.innerHTML = years.map((y) =>
+          '<option value="' + y + '"' + (y === state.selectedYear ? ' selected' : '') + '>' + y + '</option>'
+        ).join('');
+      }
+
+      // ---------- Render Dashboard ----------
+      function renderDashboard() {
+        const { totalIn, totalOut, balance } = getTotals();
+        const monthly = getMonthlySadaqah();
+
+        document.getElementById('currentMonthLabel').textContent = MONTHS_BN[CURRENT_MONTH] + ' ' + CURRENT_YEAR;
+        document.getElementById('kpiBalance').textContent = formatBDT(balance);
+        document.getElementById('kpiTotalIn').textContent = formatBDT(totalIn);
+        document.getElementById('kpiTotalOut').textContent = formatBDT(totalOut);
+        document.getElementById('kpiMonthlyTarget').textContent = formatBDT(monthly);
+        document.getElementById('calcMonthlyAmount').textContent = formatBDT(monthly);
+        document.getElementById('chartYearLabel').textContent = String(state.selectedYear);
+
+        const statusEl = document.getElementById('kpiBalanceStatus');
+        if (balance > 0) {
+          statusEl.textContent = 'বিতরণযোগ্য আছে';
+          statusEl.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-300/30 font-medium';
+        } else if (balance < 0) {
+          statusEl.textContent = 'অতিরিক্ত প্রদান';
+          statusEl.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-400/25 text-rose-100 border border-rose-300/40 font-medium';
+        } else {
+          statusEl.textContent = 'সমান (০)';
+          statusEl.className = 'text-xs px-2.5 py-1 rounded-full bg-white/15 text-emerald-100 border border-white/20 font-medium';
+        }
+
+        // Institution stats strip
+        const yStats = getYearInstitutionStats(state.selectedYear);
+        document.getElementById('statInstCount').textContent = state.institutions.length + ' টি';
+        document.getElementById('statInstMonthly').textContent = 'মাসিক প্রতিশ্রুতি: ' + formatBDT(yStats.monthlyTotal);
+        document.getElementById('statInstDueAmount').textContent = formatBDT(yStats.totalDue);
+        document.getElementById('statInstDueMonths').textContent = yStats.dueMonths + ' টি মাসের কিস্তি বাকি';
+        document.getElementById('statInstPaidAmount').textContent = formatBDT(yStats.totalPaid);
+        document.getElementById('statInstPaidMonths').textContent = yStats.paidMonths + ' টি মাসের কিস্তি পেইড';
+
+        // Nav due badge for current month
+        let curMonthDueCount = 0;
+        for (const inst of state.institutions) {
+          if (!getInstitutionPaymentStatus(inst, CURRENT_YEAR, CURRENT_MONTH)) curMonthDueCount++;
+        }
+        const badge = document.getElementById('navDueBadge');
+        if (curMonthDueCount > 0) {
+          badge.textContent = String(curMonthDueCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        // Recent transactions
+        const recentWrap = document.getElementById('recentTransactionsList');
+        const sorted = [...state.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+        const recent = sorted.slice(0, 6);
+
+        if (recent.length === 0) {
+          recentWrap.innerHTML =
+            '<div class="py-10 text-center text-slate-400 text-sm">' +
+            '<i data-lucide="inbox" class="w-9 h-9 mx-auto mb-2 opacity-40"></i>' +
+            '<p>এখনও কোনো লেনদেন যোগ করা হয়নি।</p>' +
+            '<p class="text-xs mt-1">উপরের ক্যালকুলেটর থেকে এই মাসের সাদাকা ব্যালেন্সে জমা করুন!</p>' +
+            '</div>';
+        } else {
+          recentWrap.innerHTML = recent.map((tx) => {
+            const isDep = tx.type === 'deposit';
+            const cat = isDep ? { name: 'সাদাকা জমা', color: '#059669' } : getCategoryById(tx.categoryId);
+            return (
+              '<div class="py-3 flex items-center justify-between gap-3">' +
+                '<div class="flex items-center gap-3 min-w-0">' +
+                  '<div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ' + (isDep ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700') + '">' +
+                    '<i data-lucide="' + (isDep ? 'arrow-down-left' : 'arrow-up-right') + '" class="w-4 h-4"></i>' +
+                  '</div>' +
+                  '<div class="min-w-0">' +
+                    '<div class="text-sm font-semibold text-slate-800 truncate">' + escapeHtml(tx.note || cat.name) + '</div>' +
+                    '<div class="flex items-center gap-2 text-[11px] text-slate-500">' +
+                      '<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:' + escapeHtml(cat.color) + '"></span>' + escapeHtml(cat.name) + '</span>' +
+                      '<span>•</span>' +
+                      '<span class="font-num">' + escapeHtml(tx.date || '') + '</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="text-sm font-bold font-num shrink-0 ' + (isDep ? 'text-emerald-700' : 'text-rose-600') + '">' +
+                  (isDep ? '+' : '−') + formatBDT(tx.amount) +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        renderCharts();
+      }
+
+      // ---------- Charts ----------
+      function renderCharts() {
+        if (!window.Chart) return;
+        // Category Breakdown Chart
+        const catTotals = {};
+        for (const tx of state.transactions) {
+          if (tx.type !== 'disburse') continue;
+          const id = tx.categoryId || 'cat_other';
+          catTotals[id] = (catTotals[id] || 0) + (Number(tx.amount) || 0);
+        }
+        const catEntries = Object.entries(catTotals).filter(([, v]) => v > 0);
+        const catEmpty = document.getElementById('categoryChartEmpty');
+        const catCanvas = document.getElementById('categoryChart');
+
+        if (categoryChartInstance) {
+          categoryChartInstance.destroy();
+          categoryChartInstance = null;
+        }
+
+        if (catEntries.length === 0) {
+          catEmpty.classList.remove('hidden');
+          catCanvas.classList.add('opacity-0');
+        } else {
+          catEmpty.classList.add('hidden');
+          catCanvas.classList.remove('opacity-0');
+          const labels = catEntries.map(([id]) => getCategoryById(id).name);
+          const data = catEntries.map(([, v]) => v);
+          const colors = catEntries.map(([id]) => getCategoryById(id).color);
+          categoryChartInstance = new Chart(catCanvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels,
+              datasets: [{
+                data,
+                backgroundColor: colors,
+                borderWidth: 2,
+                borderColor: '#ffffff',
+                hoverOffset: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: { boxWidth: 12, padding: 12, font: { family: 'Hind Siliguri, Inter, sans-serif', size: 12 } }
+                },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ' ' + ctx.label + ': ' + formatBDT(ctx.raw)
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // Monthly Deposit vs Disbursement Bar Chart
+        const yearStr = String(state.selectedYear);
+        const monthlyIn = new Array(12).fill(0);
+        const monthlyOut = new Array(12).fill(0);
+        for (const tx of state.transactions) {
+          if (!tx.date || !tx.date.startsWith(yearStr + '-')) continue;
+          const mIdx = parseInt(tx.date.slice(5, 7), 10) - 1;
+          if (mIdx < 0 || mIdx > 11) continue;
+          if (tx.type === 'deposit') monthlyIn[mIdx] += Number(tx.amount) || 0;
+          else if (tx.type === 'disburse') monthlyOut[mIdx] += Number(tx.amount) || 0;
+        }
+
+        const monthCanvas = document.getElementById('monthlyChart');
+        if (monthlyChartInstance) {
+          monthlyChartInstance.destroy();
+          monthlyChartInstance = null;
+        }
+        monthlyChartInstance = new Chart(monthCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: MONTHS_SHORT_BN,
+            datasets: [
+              {
+                label: 'জমা',
+                data: monthlyIn,
+                backgroundColor: '#047857',
+                borderRadius: 6,
+                barPercentage: 0.72,
+                categoryPercentage: 0.75
+              },
+              {
+                label: 'প্রদান',
+                data: monthlyOut,
+                backgroundColor: '#f59e0b',
+                borderRadius: 6,
+                barPercentage: 0.72,
+                categoryPercentage: 0.75
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: '#f1f5f9' },
+                ticks: {
+                  font: { family: 'Inter, sans-serif', size: 11 },
+                  callback: (v) => '৳' + v
+                }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: 'Hind Siliguri, sans-serif', size: 11 } }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ' ' + ctx.dataset.label + ': ' + formatBDT(ctx.raw)
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // ---------- Render Institutions ----------
+      function renderInstitutions() {
+        const year = state.selectedYear;
+        const yStats = getYearInstitutionStats(year);
+        document.getElementById('instYearTotalTarget').textContent = formatBDT(yStats.totalTarget);
+        document.getElementById('instYearTotalPaid').textContent = formatBDT(yStats.totalPaid);
+        document.getElementById('instYearTotalDue').textContent = formatBDT(yStats.totalDue);
+        document.getElementById('toggleAutoDeduct').checked = Boolean(state.autoDeductInstitution);
+
+        const wrap = document.getElementById('institutionsContainer');
+        if (state.institutions.length === 0) {
+          wrap.innerHTML =
+            '<div class="bg-white rounded-2xl p-10 border border-dashed border-slate-300 text-center">' +
+              '<i data-lucide="building-2" class="w-10 h-10 mx-auto text-slate-300 mb-2"></i>' +
+              '<p class="text-slate-600 font-medium">কোনো প্রতিষ্ঠান যোগ করা হয়নি</p>' +
+              '<p class="text-xs text-slate-400 mt-1">উপরের "নতুন প্রতিষ্ঠান" বাটনে ক্লিক করে মাসিক দানের প্রতিষ্ঠান যুক্ত করুন।</p>' +
+            '</div>';
+          return;
+        }
+
+        wrap.innerHTML = state.institutions.map((inst) => {
+          const cat = getCategoryById(inst.categoryId);
+          const amt = Math.max(0, Number(inst.monthlyAmount) || 0);
+          let paidCount = 0;
+          const monthsHtml = MONTHS_BN.map((mName, mIdx) => {
+            const isPaid = getInstitutionPaymentStatus(inst, year, mIdx);
+            if (isPaid) paidCount++;
+            const isCurrent = year === CURRENT_YEAR && mIdx === CURRENT_MONTH;
+            return (
+              '<button type="button" data-action="toggle-inst-month" data-inst-id="' + escapeHtml(inst.id) + '" data-month="' + mIdx + '" ' +
+              'class="status-pill flex flex-col items-center justify-center rounded-xl p-2 border text-center cursor-pointer ' +
+              (isPaid
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+                : 'bg-amber-50/70 border-amber-200 text-amber-800 hover:bg-amber-100') +
+              (isCurrent ? ' ring-2 ring-emeraldDeep/30' : '') + '">' +
+                '<span class="text-xs font-semibold leading-tight">' + mName + '</span>' +
+                '<span class="mt-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold ' +
+                (isPaid ? 'bg-emerald-600 text-white' : 'bg-amber-200/80 text-amber-900') + '">' +
+                  (isPaid ? 'পেইড' : 'বাকি') +
+                '</span>' +
+              '</button>'
+            );
+          }).join('');
+
+          const paidAmt = paidCount * amt;
+          const dueAmt = (12 - paidCount) * amt;
+          const progressPct = Math.round((paidCount / 12) * 100);
+
+          return (
+            '<div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">' +
+              '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                '<div class="flex items-start gap-3 min-w-0">' +
+                  '<div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white font-bold shadow-sm" style="background:' + escapeHtml(cat.color) + '">' +
+                    '<i data-lucide="landmark" class="w-5 h-5"></i>' +
+                  '</div>' +
+                  '<div class="min-w-0">' +
+                    '<div class="flex flex-wrap items-center gap-2">' +
+                      '<h3 class="text-base font-bold text-slate-800">' + escapeHtml(inst.name) + '</h3>' +
+                      '<span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-slate-100 text-slate-600">' + escapeHtml(cat.name) + '</span>' +
+                    '</div>' +
+                    '<div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500 mt-0.5">' +
+                      '<span>মাসিক: <strong class="text-emeraldDeep font-num">' + formatBDT(amt) + '</strong></span>' +
+                      '<span>•</span>' +
+                      '<span>পেইড: <strong class="text-emerald-700 font-num">' + paidCount + '/12 মাস (' + formatBDT(paidAmt) + ')</strong></span>' +
+                      '<span>•</span>' +
+                      '<span>বাকি: <strong class="text-amber-700 font-num">' + formatBDT(dueAmt) + '</strong></span>' +
+                      (inst.note ? '<span>• ' + escapeHtml(inst.note) + '</span>' : '') +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="flex items-center gap-1.5 shrink-0">' +
+                  '<button type="button" data-action="edit-inst" data-inst-id="' + escapeHtml(inst.id) + '" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-emeraldDeep transition" title="এডিট">' +
+                    '<i data-lucide="pencil" class="w-4 h-4"></i>' +
+                  '</button>' +
+                  '<button type="button" data-action="delete-inst" data-inst-id="' + escapeHtml(inst.id) + '" class="p-2 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition" title="মুছে ফেলুন">' +
+                    '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<!-- Progress bar -->' +
+              '<div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">' +
+                '<div class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width:' + progressPct + '%"></div>' +
+              '</div>' +
+
+              '<!-- 12 Months Status Grid -->' +
+              '<div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-2">' +
+                monthsHtml +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      // ---------- Render Categories ----------
+      function renderCategories() {
+        const totals = {};
+        const counts = {};
+        for (const tx of state.transactions) {
+          if (tx.type !== 'disburse') continue;
+          const id = tx.categoryId || 'cat_other';
+          totals[id] = (totals[id] || 0) + (Number(tx.amount) || 0);
+          counts[id] = (counts[id] || 0) + 1;
+        }
+
+        const grid = document.getElementById('categoriesGrid');
+        grid.innerHTML = state.categories.map((cat) => {
+          const total = totals[cat.id] || 0;
+          const cnt = counts[cat.id] || 0;
+          return (
+            '<div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3 hover:border-emerald-300 transition">' +
+              '<div class="flex items-center gap-3 min-w-0">' +
+                '<div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style="background:' + escapeHtml(cat.color) + '1a; color:' + escapeHtml(cat.color) + '">' +
+                  '<i data-lucide="tag" class="w-5 h-5"></i>' +
+                '</div>' +
+                '<div class="min-w-0">' +
+                  '<div class="text-sm font-bold text-slate-800 truncate">' + escapeHtml(cat.name) + '</div>' +
+                  '<div class="text-xs text-slate-500 mt-0.5">' +
+                    '<span class="font-num font-semibold text-slate-700">' + formatBDT(total) + '</span>' +
+                    ' • <span class="font-num">' + cnt + '</span> টি লেনদেন' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1 shrink-0">' +
+                '<button type="button" data-action="edit-cat" data-cat-id="' + escapeHtml(cat.id) + '" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-emeraldDeep transition" title="সম্পাদনা">' +
+                  '<i data-lucide="pencil" class="w-4 h-4"></i>' +
+                '</button>' +
+                '<button type="button" data-action="delete-cat" data-cat-id="' + escapeHtml(cat.id) + '" class="p-2 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition" title="মুছে ফেলুন">' +
+                  '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
+                '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      // ---------- Render Ledger ----------
+      function renderLedger() {
+        const search = (document.getElementById('ledgerSearch').value || '').trim().toLowerCase();
+        const typeFilter = document.getElementById('ledgerTypeFilter').value;
+        const catFilter = document.getElementById('ledgerCategoryFilter').value;
+
+        let list = [...state.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+
+        list = list.filter((tx) => {
+          if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+          if (catFilter === '__deposit__' && tx.type !== 'deposit') return false;
+          if (catFilter !== 'all' && catFilter !== '__deposit__' && (tx.type !== 'disburse' || tx.categoryId !== catFilter)) return false;
+          if (search) {
+            const catName = tx.type === 'deposit' ? 'সাদাকা জমা' : getCategoryById(tx.categoryId).name;
+            const hay = ((tx.note || '') + ' ' + catName + ' ' + (tx.date || '')).toLowerCase();
+            if (!hay.includes(search)) return false;
+          }
+          return true;
+        });
+
+        const tbody = document.getElementById('ledgerTableBody');
+        let fIn = 0, fOut = 0;
+        for (const tx of list) {
+          if (tx.type === 'deposit') fIn += Number(tx.amount) || 0;
+          else fOut += Number(tx.amount) || 0;
+        }
+
+        if (list.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="6" class="py-10 text-center text-slate-400 text-sm">' +
+            'কোনো লেনদেন পাওয়া যায়নি।' +
+            '</td></tr>';
+        } else {
+          tbody.innerHTML = list.map((tx) => {
+            const isDep = tx.type === 'deposit';
+            const cat = isDep ? { name: 'সাদাকা জমা', color: '#059669' } : getCategoryById(tx.categoryId);
+            return (
+              '<tr class="hover:bg-slate-50/80 transition">' +
+                '<td class="py-3 px-4 whitespace-nowrap text-xs font-num text-slate-600">' + escapeHtml(tx.date || '') + '</td>' +
+                '<td class="py-3 px-4 whitespace-nowrap">' +
+                  '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ' +
+                  (isDep ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200') + '">' +
+                    (isDep ? 'জমা (+)' : 'প্রদান (−)') +
+                  '</span>' +
+                '</td>' +
+                '<td class="py-3 px-4 whitespace-nowrap">' +
+                  '<span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">' +
+                    '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + escapeHtml(cat.color) + '"></span>' +
+                    escapeHtml(cat.name) +
+                  '</span>' +
+                '</td>' +
+                '<td class="py-3 px-4 text-xs sm:text-sm text-slate-700 min-w-[160px]">' + escapeHtml(tx.note || '—') + '</td>' +
+                '<td class="py-3 px-4 whitespace-nowrap text-right font-bold font-num ' + (isDep ? 'text-emerald-700' : 'text-rose-600') + '">' +
+                  (isDep ? '+' : '−') + formatBDT(tx.amount) +
+                '</td>' +
+                '<td class="py-3 px-3 text-center whitespace-nowrap">' +
+                  '<button type="button" data-action="delete-tx" data-tx-id="' + escapeHtml(tx.id) + '" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="মুছে ফেলুন">' +
+                    '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
+                  '</button>' +
+                '</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        document.getElementById('ledgerSummaryBar').innerHTML =
+          '<span>মোট <strong class="font-num">' + list.length + '</strong> টি লেনদেন</span>' +
+          '<div class="flex flex-wrap items-center gap-4">' +
+            '<span>জমা: <strong class="text-emerald-700 font-num">' + formatBDT(fIn) + '</strong></span>' +
+            '<span>প্রদান: <strong class="text-rose-600 font-num">' + formatBDT(fOut) + '</strong></span>' +
+            '<span>নিট: <strong class="text-emeraldDeep font-num">' + formatBDT(fIn - fOut) + '</strong></span>' +
+          '</div>';
+      }
+
+      // ---------- Full Render ----------
+      const DEFAULT_LOGO_SRC = (document.getElementById('headerLogoImg') || {}).src || '';
+
+      function renderBranding() {
+        const b = state.branding || createDefaultState().branding;
+        document.getElementById('headerTitleText').textContent = b.title || 'Sadaqah Tracker';
+        document.getElementById('headerOwnerText').textContent = b.owner || '';
+        document.getElementById('headerSubtitleText').textContent = b.subtitle || '';
+        document.title = (b.title || 'Sadaqah Tracker') + (b.owner ? ' — ' + b.owner : '');
+        const finalLogo = b.customLogo ? b.customLogo : DEFAULT_LOGO_SRC;
+        const imgEl = document.getElementById('headerLogoImg');
+        if (imgEl && finalLogo) {
+          imgEl.src = finalLogo;
+        }
+        if (b.customLogo) {
+          document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((lnk) => {
+            lnk.href = b.customLogo;
+          });
+        }
+      }
+
+      function renderAll() {
+        renderBranding();
+        populateCategorySelects();
+        populateYearSelect();
+        renderDashboard();
+        renderInstitutions();
+        renderCategories();
+        renderLedger();
+        refreshIcons();
+      }
+
+      // ---------- Color Picker for Category Modal ----------
+      function renderColorSwatches(selected) {
+        const wrap = document.getElementById('catColorPicker');
+        document.getElementById('catColor').value = selected;
+        wrap.innerHTML = COLOR_PALETTE.map((hex) =>
+          '<button type="button" data-color="' + hex + '" class="w-7 h-7 rounded-full border-2 transition cursor-pointer ' +
+          (hex === selected ? 'border-slate-900 scale-110' : 'border-white shadow-sm hover:scale-105') +
+          '" style="background:' + hex + '" aria-label="' + hex + '"></button>'
+        ).join('');
+      }
+
+      // ---------- Open Modals ----------
+      function openTxModal(type) {
+        document.getElementById('txType').value = type;
+        document.getElementById('txDate').value = TODAY_ISO;
+        document.getElementById('txAmount').value = '';
+        document.getElementById('txNote').value = '';
+        const catWrap = document.getElementById('txCategoryWrapper');
+        const titleEl = document.getElementById('txModalTitle');
+        const submitBtn = document.getElementById('txSubmitBtn');
+
+        if (type === 'deposit') {
+          titleEl.textContent = 'ব্যালেন্সে সাদাকা জমা করুন';
+          catWrap.classList.add('hidden');
+          submitBtn.textContent = 'জমা যোগ করুন';
+          const monthly = getMonthlySadaqah();
+          if (monthly > 0) document.getElementById('txAmount').value = String(monthly);
+        } else {
+          titleEl.textContent = 'নতুন সাদাকা প্রদান রেকর্ড করুন';
+          catWrap.classList.remove('hidden');
+          submitBtn.textContent = 'ব্যালেন্স থেকে কাটুন';
+        }
+        document.getElementById('txModal').classList.remove('hidden');
+        document.getElementById('txAmount').focus();
+      }
+
+      function openInstModal(instId) {
+        const titleEl = document.getElementById('instModalTitle');
+        if (instId) {
+          const inst = state.institutions.find((i) => i.id === instId);
+          if (!inst) return;
+          titleEl.textContent = 'প্রতিষ্ঠান সম্পাদনা';
+          document.getElementById('instEditId').value = inst.id;
+          document.getElementById('instName').value = inst.name;
+          document.getElementById('instAmount').value = inst.monthlyAmount;
+          document.getElementById('instCategory').value = inst.categoryId || state.categories[0].id;
+          document.getElementById('instNote').value = inst.note || '';
+        } else {
+          titleEl.textContent = 'নতুন প্রতিষ্ঠান যোগ করুন';
+          document.getElementById('instEditId').value = '';
+          document.getElementById('instName').value = '';
+          document.getElementById('instAmount').value = '';
+          document.getElementById('instNote').value = '';
+        }
+        document.getElementById('instModal').classList.remove('hidden');
+        document.getElementById('instName').focus();
+      }
+
+      function openCatModal(catId) {
+        const titleEl = document.getElementById('catModalTitle');
+        if (catId) {
+          const cat = state.categories.find((c) => c.id === catId);
+          if (!cat) return;
+          titleEl.textContent = 'খাত সম্পাদনা';
+          document.getElementById('catEditId').value = cat.id;
+          document.getElementById('catName').value = cat.name;
+          renderColorSwatches(cat.color || '#059669');
+        } else {
+          titleEl.textContent = 'নতুন খাত যোগ করুন';
+          document.getElementById('catEditId').value = '';
+          document.getElementById('catName').value = '';
+          renderColorSwatches(COLOR_PALETTE[state.categories.length % COLOR_PALETTE.length]);
+        }
+        document.getElementById('catModal').classList.remove('hidden');
+        document.getElementById('catName').focus();
+      }
+
+      // ---------- Toggle Institution Month Status ----------
+      function toggleInstitutionMonth(instId, monthIdx) {
+        const inst = state.institutions.find((i) => i.id === instId);
+        if (!inst) return;
+        const year = state.selectedYear;
+        if (!inst.payments) inst.payments = {};
+        if (!inst.payments[year]) inst.payments[year] = {};
+
+        const currentlyPaid = Boolean(inst.payments[year][monthIdx]);
+        const nextPaid = !currentlyPaid;
+        inst.payments[year][monthIdx] = nextPaid;
+
+        const linkedKey = 'inst_' + inst.id + '_' + year + '_' + monthIdx;
+        if (nextPaid) {
+          if (state.autoDeductInstitution) {
+            const exists = state.transactions.some((t) => t.linkedKey === linkedKey);
+            if (!exists) {
+              const monthDate = year + '-' + String(monthIdx + 1).padStart(2, '0') + '-01';
+              state.transactions.push({
+                id: uid('tx'),
+                type: 'disburse',
+                amount: Math.max(0, Number(inst.monthlyAmount) || 0),
+                categoryId: inst.categoryId || state.categories[0].id,
+                date: monthDate,
+                note: inst.name + ' (' + MONTHS_BN[monthIdx] + ' ' + year + ')',
+                linkedKey,
+                createdAt: Date.now()
+              });
+            }
+            showToast(inst.name + ' — ' + MONTHS_BN[monthIdx] + ' পেইড ও ব্যালেন্স থেকে কাটা হয়েছে');
+          } else {
+            showToast(inst.name + ' — ' + MONTHS_BN[monthIdx] + ' পেইড হিসেবে চিহ্নিত হয়েছে');
+          }
+        } else {
+          // Remove linked transaction if any
+          const beforeLen = state.transactions.length;
+          state.transactions = state.transactions.filter((t) => t.linkedKey !== linkedKey);
+          if (state.transactions.length < beforeLen) {
+            showToast(inst.name + ' — ' + MONTHS_BN[monthIdx] + ' বাকি করা হয়েছে ও টাকা ব্যালেন্সে ফেরত এসেছে', 'warning');
+          } else {
+            showToast(inst.name + ' — ' + MONTHS_BN[monthIdx] + ' বাকি হিসেবে চিহ্নিত হয়েছে', 'warning');
+          }
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      // ---------- Event Listeners ----------
+      function bindEvents() {
+        // Initialize inputs
+        document.getElementById('salaryInput').value = state.salary > 0 ? String(state.salary) : '';
+        document.getElementById('percentInput').value = String(state.percentage);
+        document.getElementById('depositMonthPicker').value = CURRENT_MONTH_ISO;
+        document.getElementById('quickDate').value = TODAY_ISO;
+
+        // Tab buttons
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.querySelectorAll('.goto-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+        });
+
+        // Header & Ledger open modal buttons
+        document.getElementById('btnOpenDepositHeader').addEventListener('click', () => openTxModal('deposit'));
+        document.getElementById('btnOpenExpenseHeader').addEventListener('click', () => openTxModal('disburse'));
+        document.getElementById('btnOpenDepositLedger').addEventListener('click', () => openTxModal('deposit'));
+        document.getElementById('btnOpenExpenseLedger').addEventListener('click', () => openTxModal('disburse'));
+        document.getElementById('btnOpenAddInstitution').addEventListener('click', () => openInstModal(''));
+        document.getElementById('btnOpenAddCategory').addEventListener('click', () => openCatModal(''));
+
+        // Modal close buttons
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+
+        // Close modal on backdrop click
+        ['txModal', 'instModal', 'catModal', 'confirmModal', 'customizeModal', 'guideModal', 'installModal'].forEach((id) => {
+          document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+
+        // Confirm modal buttons
+        document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+          pendingConfirmCallback = null;
+          closeModal('confirmModal');
+        });
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const cb = pendingConfirmCallback;
+          pendingConfirmCallback = null;
+          closeModal('confirmModal');
+          if (typeof cb === 'function') cb();
+        });
+
+        // Salary & percentage inputs
+        const updateSalaryCalc = () => {
+          state.salary = Math.max(0, Number(document.getElementById('salaryInput').value) || 0);
+          state.percentage = Math.max(0, Math.min(100, Number(document.getElementById('percentInput').value) || 0));
+          saveState();
+          const monthly = getMonthlySadaqah();
+          document.getElementById('calcMonthlyAmount').textContent = formatBDT(monthly);
+          document.getElementById('kpiMonthlyTarget').textContent = formatBDT(monthly);
+        };
+        document.getElementById('salaryInput').addEventListener('input', updateSalaryCalc);
+        document.getElementById('percentInput').addEventListener('input', updateSalaryCalc);
+
+        document.querySelectorAll('.pct-preset').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.getElementById('percentInput').value = btn.dataset.pct;
+            updateSalaryCalc();
+          });
+        });
+
+        // Add calculated monthly Sadaqah to balance
+        document.getElementById('btnAddMonthlySalarySadaqah').addEventListener('click', () => {
+          const monthly = getMonthlySadaqah();
+          if (monthly <= 0) {
+            showToast('প্রথমে বৈধ বেতন ও শতকরা হার (%) লিখুন', 'error');
+            return;
+          }
+          const monthVal = document.getElementById('depositMonthPicker').value || CURRENT_MONTH_ISO;
+          const parts = monthVal.split('-');
+          const y = parseInt(parts[0], 10) || CURRENT_YEAR;
+          const m = Math.max(0, Math.min(11, (parseInt(parts[1], 10) || 1) - 1));
+          const salaryKey = 'salary_' + y + '_' + m;
+
+          const doAdd = () => {
+            state.transactions.push({
+              id: uid('tx'),
+              type: 'deposit',
+              amount: monthly,
+              date: monthVal + '-01',
+              note: MONTHS_BN[m] + ' ' + y + ' বেতনের ' + state.percentage + '% সাদাকা জমা',
+              salaryKey,
+              createdAt: Date.now()
+            });
+            saveState();
+            renderAll();
+            showToast(MONTHS_BN[m] + ' ' + y + ' — ' + formatBDT(monthly) + ' ব্যালেন্সে যোগ হয়েছে!');
+          };
+
+          const alreadyAdded = state.transactions.some((t) => t.salaryKey === salaryKey);
+          if (alreadyAdded) {
+            openConfirm(
+              'এই মাসে আগেও জমা হয়েছে',
+              MONTHS_BN[m] + ' ' + y + '-এর বেতনভিত্তিক সাদাকা আগেও যোগ করা হয়েছে। আবার যোগ করতে চান?',
+              doAdd
+            );
+          } else {
+            doAdd();
+          }
+        });
+
+        // Quick disbursement form on Dashboard
+        document.getElementById('quickDisburseForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const amount = Number(document.getElementById('quickAmount').value);
+          if (!Number.isFinite(amount) || amount <= 0) {
+            showToast('সঠিক পরিমাণ লিখুন', 'error');
+            return;
+          }
+          const categoryId = document.getElementById('quickCategory').value;
+          const date = document.getElementById('quickDate').value || TODAY_ISO;
+          const note = document.getElementById('quickNote').value.trim();
+
+          const currentBal = getTotals().balance;
+          state.transactions.push({
+            id: uid('tx'),
+            type: 'disburse',
+            amount,
+            categoryId,
+            date,
+            note: note || getCategoryById(categoryId).name,
+            createdAt: Date.now()
+          });
+          saveState();
+          renderAll();
+          document.getElementById('quickAmount').value = '';
+          document.getElementById('quickNote').value = '';
+
+          if (amount > currentBal) {
+            showToast(formatBDT(amount) + ' প্রদান রেকর্ড হয়েছে (ব্যালেন্স ঘাটতিতে গেছে)', 'warning');
+          } else {
+            showToast(formatBDT(amount) + ' ব্যালেন্স থেকে কেটে রেকর্ড হয়েছে!');
+          }
+        });
+
+        // Modal transaction form
+        document.getElementById('txForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const type = document.getElementById('txType').value;
+          const amount = Number(document.getElementById('txAmount').value);
+          if (!Number.isFinite(amount) || amount <= 0) {
+            showToast('সঠিক পরিমাণ লিখুন', 'error');
+            return;
+          }
+          const date = document.getElementById('txDate').value || TODAY_ISO;
+          const note = document.getElementById('txNote').value.trim();
+          const categoryId = type === 'disburse' ? document.getElementById('txCategory').value : null;
+
+          state.transactions.push({
+            id: uid('tx'),
+            type,
+            amount,
+            categoryId,
+            date,
+            note: note || (type === 'deposit' ? 'অতিরিক্ত সাদাকা জমা' : getCategoryById(categoryId).name),
+            createdAt: Date.now()
+          });
+          saveState();
+          closeModal('txModal');
+          renderAll();
+          showToast(type === 'deposit' ? formatBDT(amount) + ' ব্যালেন্সে জমা হয়েছে!' : formatBDT(amount) + ' প্রদান রেকর্ড হয়েছে!');
+        });
+
+        // Institution year selector & auto-deduct toggle
+        document.getElementById('instYearSelect').addEventListener('change', (e) => {
+          state.selectedYear = parseInt(e.target.value, 10) || CURRENT_YEAR;
+          saveState();
+          renderAll();
+        });
+        document.getElementById('toggleAutoDeduct').addEventListener('change', (e) => {
+          state.autoDeductInstitution = e.target.checked;
+          saveState();
+          showToast(state.autoDeductInstitution
+            ? 'পেইড করলে ব্যালেন্স থেকে অটো-কাটা চালু হয়েছে'
+            : 'অটো-কাটা বন্ধ হয়েছে (শুধু স্ট্যাটাস ট্র্যাক হবে)');
+        });
+
+        // Institution form
+        document.getElementById('instForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('instEditId').value;
+          const name = document.getElementById('instName').value.trim();
+          const monthlyAmount = Number(document.getElementById('instAmount').value);
+          const categoryId = document.getElementById('instCategory').value;
+          const note = document.getElementById('instNote').value.trim();
+
+          if (!name || !Number.isFinite(monthlyAmount) || monthlyAmount <= 0) {
+            showToast('প্রতিষ্ঠানের নাম ও মাসিক পরিমাণ দিন', 'error');
+            return;
+          }
+
+          if (editId) {
+            const inst = state.institutions.find((i) => i.id === editId);
+            if (inst) {
+              inst.name = name;
+              inst.monthlyAmount = monthlyAmount;
+              inst.categoryId = categoryId;
+              inst.note = note;
+            }
+            showToast('প্রতিষ্ঠানের তথ্য আপডেট হয়েছে');
+          } else {
+            state.institutions.push({
+              id: uid('inst'),
+              name,
+              monthlyAmount,
+              categoryId,
+              note,
+              payments: { [state.selectedYear]: {} }
+            });
+            showToast('নতুন প্রতিষ্ঠান যোগ হয়েছে');
+          }
+          saveState();
+          closeModal('instModal');
+          renderAll();
+        });
+
+        // Event delegation inside Institutions container
+        document.getElementById('institutionsContainer').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+          const instId = btn.dataset.instId;
+          if (action === 'toggle-inst-month') {
+            toggleInstitutionMonth(instId, parseInt(btn.dataset.month, 10));
+          } else if (action === 'edit-inst') {
+            openInstModal(instId);
+          } else if (action === 'delete-inst') {
+            const inst = state.institutions.find((i) => i.id === instId);
+            if (!inst) return;
+            openConfirm(
+              'প্রতিষ্ঠান মুছে ফেলবেন?',
+              '"' + inst.name + '" তালিকা থেকে মুছে যাবে। (আগে রেকর্ডকৃত লেনদেন ইতিহাসে থাকবে।)',
+              () => {
+                state.institutions = state.institutions.filter((i) => i.id !== instId);
+                saveState();
+                renderAll();
+                showToast('প্রতিষ্ঠান মুছে ফেলা হয়েছে');
+              }
+            );
+          }
+        });
+
+        // Category color picker delegation
+        document.getElementById('catColorPicker').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-color]');
+          if (!btn) return;
+          renderColorSwatches(btn.dataset.color);
+        });
+
+        // Category form
+        document.getElementById('catForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('catEditId').value;
+          const name = document.getElementById('catName').value.trim();
+          const color = document.getElementById('catColor').value || '#059669';
+          if (!name) {
+            showToast('খাতের নাম লিখুন', 'error');
+            return;
+          }
+          if (editId) {
+            const cat = state.categories.find((c) => c.id === editId);
+            if (cat) {
+              cat.name = name;
+              cat.color = color;
+            }
+            showToast('খাত আপডেট হয়েছে');
+          } else {
+            state.categories.push({ id: uid('cat'), name, color });
+            showToast('নতুন খাত যোগ হয়েছে');
+          }
+          saveState();
+          closeModal('catModal');
+          renderAll();
+        });
+
+        // Category grid delegation
+        document.getElementById('categoriesGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const catId = btn.dataset.catId;
+          if (btn.dataset.action === 'edit-cat') {
+            openCatModal(catId);
+          } else if (btn.dataset.action === 'delete-cat') {
+            if (state.categories.length <= 1) {
+              showToast('অন্তত একটি খাত থাকতে হবে', 'error');
+              return;
+            }
+            const cat = state.categories.find((c) => c.id === catId);
+            if (!cat) return;
+            openConfirm(
+              'খাত মুছে ফেলবেন?',
+              '"' + cat.name + '" খাতটি মুছে ফেলতে চান? এই খাতের পুরোনো লেনদেন "অন্যান্য" হিসেবে দেখাবে।',
+              () => {
+                state.categories = state.categories.filter((c) => c.id !== catId);
+                saveState();
+                renderAll();
+                showToast('খাত মুছে ফেলা হয়েছে');
+              }
+            );
+          }
+        });
+
+        // Ledger filters
+        document.getElementById('ledgerSearch').addEventListener('input', renderLedger);
+        document.getElementById('ledgerTypeFilter').addEventListener('change', renderLedger);
+        document.getElementById('ledgerCategoryFilter').addEventListener('change', renderLedger);
+
+        // Delete transaction delegation
+        document.getElementById('ledgerTableBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action="delete-tx"]');
+          if (!btn) return;
+          const txId = btn.dataset.txId;
+          const tx = state.transactions.find((t) => t.id === txId);
+          if (!tx) return;
+          openConfirm(
+            'লেনদেন মুছে ফেলবেন?',
+            formatBDT(tx.amount) + ' (' + (tx.note || '') + ') মুছে ফেললে ব্যালেন্স পুনরায় হিসাব হবে।',
+            () => {
+              // If linked to an institution month, mark it unpaid
+              if (tx.linkedKey && tx.linkedKey.startsWith('inst_')) {
+                const match = tx.linkedKey.match(/^inst_(.+)_(\d{4})_(\d+)$/);
+                if (match) {
+                  const inst = state.institutions.find((i) => i.id === match[1]);
+                  if (inst && inst.payments && inst.payments[match[2]]) {
+                    inst.payments[match[2]][match[3]] = false;
+                  }
+                }
+              }
+              state.transactions = state.transactions.filter((t) => t.id !== txId);
+              saveState();
+              renderAll();
+              showToast('লেনদেন মুছে ফেলা হয়েছে');
+            }
+          );
+        });
+
+        // Export CSV
+        document.getElementById('btnExportCsv').addEventListener('click', () => {
+          const headers = ['Date', 'Type', 'Category', 'Note', 'Amount'];
+          const rows = state.transactions.map((tx) => [
+            tx.date || '',
+            tx.type === 'deposit' ? 'Deposit' : 'Disbursement',
+            tx.type === 'deposit' ? 'Sadaqah Deposit' : getCategoryById(tx.categoryId).name,
+            '"' + String(tx.note || '').replace(/"/g, '""') + '"',
+            String(tx.amount || 0)
+          ]);
+          const csv = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+          downloadBlob(csv, 'sadaqah_tracker_' + TODAY_ISO + '.csv', 'text/csv;charset=utf-8');
+          showToast('CSV ফাইল ডাউনলোড হচ্ছে');
+        });
+
+        // Export JSON backup
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const json = JSON.stringify(state, null, 2);
+          downloadBlob(json, 'sadaqah_tracker_backup_' + TODAY_ISO + '.json', 'application/json');
+          showToast('ব্যাকআপ ফাইল সংরক্ষিত হচ্ছে');
+        });
+
+        // Import JSON backup
+        document.getElementById('inputImportJson').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || !Array.isArray(parsed.categories) || !Array.isArray(parsed.transactions)) {
+                throw new Error('Invalid format');
+              }
+              state = {
+                salary: Number(parsed.salary) || 0,
+                percentage: Number(parsed.percentage) || 2.5,
+                autoDeductInstitution: typeof parsed.autoDeductInstitution === 'boolean' ? parsed.autoDeductInstitution : true,
+                selectedYear: Number.isInteger(parsed.selectedYear) ? parsed.selectedYear : CURRENT_YEAR,
+                categories: parsed.categories,
+                institutions: Array.isArray(parsed.institutions) ? parsed.institutions : [],
+                transactions: parsed.transactions
+              };
+              document.getElementById('salaryInput').value = state.salary > 0 ? String(state.salary) : '';
+              document.getElementById('percentInput').value = String(state.percentage);
+              saveState();
+              renderAll();
+              showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+            } catch (err) {
+              showToast('ব্যাকআপ ফাইলটি সঠিক নয়', 'error');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        // Header Customize, Logo Upload, Guide, Backup, Restore, Install App
+        document.getElementById('btnOpenCustomize').addEventListener('click', () => {
+          const b = state.branding || createDefaultState().branding;
+          document.getElementById('custTitle').value = b.title || 'Sadaqah Tracker';
+          document.getElementById('custOwner').value = b.owner || '';
+          document.getElementById('custSubtitle').value = b.subtitle || '';
+          document.getElementById('customizeModal').classList.remove('hidden');
+        });
+        document.getElementById('customizeForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.branding = {
+            ...(state.branding || {}),
+            title: document.getElementById('custTitle').value.trim() || 'Sadaqah Tracker',
+            owner: document.getElementById('custOwner').value.trim(),
+            subtitle: document.getElementById('custSubtitle').value.trim()
+          };
+          saveState();
+          renderBranding();
+          closeModal('customizeModal');
+          showToast('হেডারের তথ্য আপডেট হয়েছে');
+        });
+        document.getElementById('btnResetLogo').addEventListener('click', () => {
+          if (!state.branding) state.branding = createDefaultState().branding;
+          state.branding.customLogo = '';
+          saveState();
+          renderBranding();
+          if (DEFAULT_LOGO_SRC) {
+            document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((lnk) => {
+              lnk.href = DEFAULT_LOGO_SRC;
+            });
+          }
+          showToast('ডিফল্ট লোগো ফিরিয়ে আনা হয়েছে');
+        });
+        document.getElementById('inputCustomLogo').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (!state.branding) state.branding = createDefaultState().branding;
+            state.branding.customLogo = String(reader.result);
+            saveState();
+            renderBranding();
+            showToast('নতুন লোগো সেট হয়েছে!');
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+        document.getElementById('btnOpenGuide').addEventListener('click', () => {
+          document.getElementById('guideModal').classList.remove('hidden');
+        });
+        document.getElementById('btnHeaderBackup').addEventListener('click', () => {
+          document.getElementById('btnExportJson').click();
+        });
+        document.getElementById('inputHeaderRestore').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || !Array.isArray(parsed.categories) || !Array.isArray(parsed.transactions)) {
+                throw new Error('Invalid format');
+              }
+              const defB = createDefaultState().branding;
+              const b = (parsed.branding && typeof parsed.branding === 'object') ? parsed.branding : {};
+              state = {
+                branding: {
+                  title: b.title || defB.title,
+                  owner: typeof b.owner === 'string' ? b.owner : defB.owner,
+                  subtitle: typeof b.subtitle === 'string' ? b.subtitle : defB.subtitle,
+                  customLogo: typeof b.customLogo === 'string' ? b.customLogo : ''
+                },
+                salary: Number(parsed.salary) || 0,
+                percentage: Number(parsed.percentage) || 2.5,
+                autoDeductInstitution: typeof parsed.autoDeductInstitution === 'boolean' ? parsed.autoDeductInstitution : true,
+                selectedYear: Number.isInteger(parsed.selectedYear) ? parsed.selectedYear : CURRENT_YEAR,
+                categories: parsed.categories,
+                institutions: Array.isArray(parsed.institutions) ? parsed.institutions : [],
+                transactions: parsed.transactions
+              };
+              document.getElementById('salaryInput').value = state.salary > 0 ? String(state.salary) : '';
+              document.getElementById('percentInput').value = String(state.percentage);
+              saveState();
+              renderAll();
+              showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+            } catch (err) {
+              showToast('ব্যাকআপ ফাইলটি সঠিক নয়', 'error');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        let deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+        });
+        document.getElementById('btnInstallApp').addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              showToast('অ্যাপ ইনস্টল শুরু হয়েছে!');
+            }
+            deferredInstallPrompt = null;
+          } else {
+            document.getElementById('installModal').classList.remove('hidden');
+          }
+        });
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          showToast('Sadaqah Tracker সফলভাবে ইনস্টল হয়েছে!');
+        });
+
+        // PWA Service Worker registration (active on GitHub Pages HTTPS)
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        // Reset data
+        document.getElementById('btnResetDemoData').addEventListener('click', () => {
+          openConfirm(
+            'সকল ডেটা রিসেট করবেন?',
+            'আপনার সকল লেনদেন, প্রতিষ্ঠান ও কাস্টম খাত মুছে প্রাথমিক অবস্থায় ফিরে যাবে।',
+            () => {
+              state = createDefaultState();
+              document.getElementById('salaryInput').value = String(state.salary);
+              document.getElementById('percentInput').value = String(state.percentage);
+              saveState();
+              renderAll();
+              showToast('সকল ডেটা রিসেট হয়েছে');
+            }
+          );
+        });
+      }
+
+      function downloadBlob(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // Initialize
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

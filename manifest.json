@@ -1,0 +1,32 @@
+{
+  "name": "Sadaqah Tracker",
+  "short_name": "Sadaqah Tracker",
+  "description": "মাসিক সাদাকা ও প্রাতিষ্ঠানিক দান ব্যবস্থাপনা অ্যাপ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d4a46",
+  "theme_color": "#0d4a46",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
